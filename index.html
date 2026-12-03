@@ -4,47 +4,138 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Generator Soal Digital — SMAN 1 Cabangbungin</title>
+  <meta name="theme-color" content="#4A1D6E" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
   <style>
+    :root {
+      --primary: #4A1D6E;
+      --primary-dark: #361254;
+      --secondary: #6D28D9;
+      --accent: #B45309;
+      --success: #047857;
+      --danger: #DC2626;
+      --bg: #F4F1F8;
+      --card: #FFFFFF;
+      --tint: #FAF7FD;
+      --border: #E2D9EC;
+      --text: #1F2937;
+      --muted: #6B7280;
+    }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: #f1f5f9;
-      color: #1e293b;
+      background: var(--bg);
+      color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
     }
+
     .hidden { display: none !important; }
     button { font-family: inherit; cursor: pointer; }
-    input, select, textarea { font-family: inherit; color: #1e293b; }
+    input, select, textarea { font-family: inherit; color: var(--text); }
 
-    /* ==================== LOGIN VIEW ==================== */
-    .login-bg {
+    /* ==================== BUTTONS & ALERTS ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s, opacity 0.15s, transform 0.08s;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sm { padding: 7px 13px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-primary {
+      background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(74, 29, 110, 0.25);
+    }
+    .btn-primary:hover { opacity: 0.93; }
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--tint); }
+    .btn-success {
+      background: var(--success);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.22);
+    }
+    .btn-success:hover { opacity: 0.93; }
+    .btn-purple-alt { background: #7E22CE; color: #FFFFFF; }
+    .btn-dark { background: #1F2937; color: #FFFFFF; }
+    .btn-danger-outline {
+      background: #FFFFFF;
+      color: var(--danger);
+      border: 1px solid #FECACA;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 7px;
+    }
+    .btn-danger-outline:hover { background: #FEF2F2; }
+
+    .alert {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      margin-bottom: 14px;
+    }
+    .alert.show { display: block; }
+    .alert-err { background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; }
+    .alert-ok { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
+    .alert-warn { background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; }
+
+    .config-bar {
+      background: #FFFBEB;
+      border: 1px solid #FCD34D;
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #78350F;
+      font-size: 0.85rem;
+    }
+
+    /* ==================== LOGIN VIEW (1CB-STYLE PURPLE BOTTOM SHEET) ==================== */
+    .login-screen {
       min-height: 100vh;
-      background: radial-gradient(circle at top left, #4c1d95 0%, #3b0764 55%, #2e1065 100%);
+      background: radial-gradient(circle at 20% 10%, #5B21B6 0%, var(--primary) 45%, #2B0D44 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 20px 14px;
     }
-    .login-card {
+
+    .login-card-shell {
       width: 100%;
       max-width: 440px;
-      background: #ffffff;
-      border-radius: 24px;
+      background: var(--primary-dark);
+      border-radius: 26px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.42);
       overflow: hidden;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
     }
-    .login-banner {
-      background: #381363;
-      padding: 24px 26px;
+
+    .login-hero {
+      padding: 26px 26px 22px;
       display: flex;
       align-items: center;
-      gap: 16px;
-      color: #ffffff;
+      gap: 15px;
+      color: #FFFFFF;
     }
+
     .login-logo-wrap {
-      width: 56px;
-      height: 56px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.12);
       display: flex;
@@ -53,246 +144,277 @@
       flex-shrink: 0;
       overflow: hidden;
     }
-    .login-logo-img {
+
+    .login-logo {
       width: 56px;
       height: 56px;
       object-fit: contain;
+      display: block;
     }
+
     .login-logo-fallback {
-      font-size: 24px;
+      font-size: 1.5rem;
       font-weight: 800;
-      color: #fcd34d;
+      color: #FCD34D;
     }
-    .login-banner h1 {
-      font-size: 20px;
+
+    .login-hero-text h1 {
+      font-size: 1.25rem;
       font-weight: 800;
       line-height: 1.2;
-      letter-spacing: -0.01em;
+      color: #FFFFFF;
     }
-    .login-banner p {
-      font-size: 13px;
-      color: #e9d5ff;
+
+    .login-school {
+      font-size: 0.86rem;
+      color: #E9D5FF;
       margin-top: 3px;
     }
-    .login-body {
-      padding: 28px 30px 26px;
+
+    .login-sheet {
+      background: #FFFFFF;
+      border-radius: 26px 26px 0 0;
+      padding: 16px 28px 26px;
     }
-    .login-title {
+
+    .login-sheet-bar {
+      width: 42px;
+      height: 4px;
+      border-radius: 99px;
+      background: #E5E7EB;
+      margin: 0 auto 14px;
+    }
+
+    .login-sheet-title {
       text-align: center;
-      font-size: 18px;
+      font-size: 1.12rem;
       font-weight: 800;
-      color: #381363;
-      margin-bottom: 22px;
+      color: var(--primary);
+      margin-bottom: 18px;
     }
-    .form-group {
-      margin-bottom: 16px;
-      position: relative;
-    }
-    .form-label {
+
+    .field { margin-bottom: 15px; }
+    .field label {
       display: block;
-      font-size: 12.5px;
+      font-size: 0.82rem;
       font-weight: 700;
-      color: #334155;
+      color: #374151;
       margin-bottom: 6px;
     }
-    .input-wrap {
+
+    .guru-picker, .pin-wrap {
       position: relative;
       display: flex;
       align-items: center;
     }
-    .input-icon-left {
+
+    .guru-search-ico {
       position: absolute;
       left: 13px;
-      color: #94a3b8;
-      display: flex;
-      align-items: center;
+      font-size: 0.95rem;
       pointer-events: none;
+      opacity: 0.7;
     }
+
     .login-input {
       width: 100%;
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid #D8CFE3;
       border-radius: 12px;
-      padding: 11px 40px 11px 14px;
-      font-size: 14px;
-      background: #f8fafc;
+      padding: 11px 42px 11px 14px;
+      font-size: 0.92rem;
+      background: #FAF9FC;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
     }
-    .login-input.has-left-icon {
-      padding-left: 38px;
-    }
+
+    .login-input-search { padding-left: 38px; }
+
     .login-input:focus {
-      background: #ffffff;
-      border-color: #6d28d9;
-      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.15);
+      background: #FFFFFF;
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.14);
     }
-    .btn-clear-input {
+
+    .guru-clear-btn {
       position: absolute;
-      right: 11px;
+      right: 10px;
       width: 24px;
       height: 24px;
       border-radius: 50%;
       border: none;
-      background: #e2e8f0;
-      color: #475569;
-      font-size: 15px;
+      background: #E5E7EB;
+      color: #4B5563;
+      font-size: 0.75rem;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
-      line-height: 1;
     }
-    .btn-clear-input:hover { background: #cbd5e1; }
-    .btn-eye {
+    .guru-clear-btn:hover { background: #D1D5DB; }
+
+    .pin-eye-btn {
       position: absolute;
-      right: 10px;
+      right: 8px;
       border: none;
       background: transparent;
-      color: #64748b;
-      padding: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      font-size: 1.05rem;
+      padding: 4px 6px;
+      opacity: 0.75;
     }
-    .btn-eye:hover { color: #5b21b6; }
-    .teacher-dropdown {
+    .pin-eye-btn:hover { opacity: 1; }
+
+    .guru-dropdown {
       position: absolute;
-      z-index: 40;
+      z-index: 50;
+      top: calc(100% + 4px);
       left: 0;
       right: 0;
-      top: 100%;
-      margin-top: 4px;
-      max-height: 210px;
+      max-height: 215px;
       overflow-y: auto;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
+      background: #FFFFFF;
+      border: 1px solid #D8CFE3;
       border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 12px 26px rgba(31, 41, 55, 0.16);
     }
-    .teacher-item {
+
+    .guru-opt {
       display: block;
       width: 100%;
       text-align: left;
       border: none;
-      border-bottom: 1px solid #f1f5f9;
-      background: #ffffff;
+      border-bottom: 1px solid #F3F4F6;
+      background: #FFFFFF;
       padding: 10px 14px;
-      font-size: 13.5px;
-      color: #334155;
+      font-size: 0.88rem;
+      color: #374151;
     }
-    .teacher-item:last-child { border-bottom: none; }
-    .teacher-item:hover { background: #f5f3ff; color: #4c1d95; font-weight: 600; }
-    .teacher-empty {
-      padding: 12px 14px;
-      font-size: 12.5px;
-      color: #64748b;
+    .guru-opt:last-child { border-bottom: none; }
+    .guru-opt:hover, .guru-opt.active {
+      background: #F5F0FF;
+      color: var(--primary);
+      font-weight: 600;
     }
-    .hint-text {
-      font-size: 11.5px;
-      color: #64748b;
-      margin-top: 6px;
-    }
-    .hint-text.error { color: #dc2626; font-weight: 600; }
-    .error-box {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 12.5px;
-      margin-bottom: 14px;
-    }
-    .btn-login-submit {
-      width: 100%;
-      margin-top: 8px;
-      padding: 13px 20px;
-      border: none;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 100%);
-      color: #ffffff;
-      font-size: 14.5px;
-      font-weight: 700;
-      box-shadow: 0 8px 18px rgba(76, 29, 149, 0.3);
-      transition: opacity 0.2s, transform 0.1s;
-    }
-    .btn-login-submit:hover { opacity: 0.94; }
-    .btn-login-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-    .login-footer {
-      margin-top: 22px;
-      text-align: center;
-      font-size: 12px;
-      color: #64748b;
-    }
-    .login-footer strong { color: #334155; }
-    .login-version {
-      margin-top: 8px;
-      font-size: 11px;
-      color: #94a3b8;
+    .guru-opt-empty {
+      padding: 11px 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
     }
 
-    /* ==================== APP HEADER & LAYOUT ==================== */
-    .app-header {
-      background: #381363;
-      color: #ffffff;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    .helper {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 5px;
     }
-    .container {
-      max-width: 1000px;
-      margin: 0 auto;
-      padding: 0 16px;
+
+    .login-submit-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 0.95rem;
     }
-    .header-inner {
-      padding: 14px 0;
+
+    .login-help {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .login-help strong { color: #374151; }
+    .login-ver {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: #9CA3AF;
+    }
+
+    /* ==================== TOPBAR (STYLE PERANGKAT AJAR) ==================== */
+    .topbar {
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 11px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+      position: sticky;
+      top: 0;
+      z-index: 30;
     }
-    .header-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .header-logo {
-      width: 40px;
-      height: 40px;
-      object-fit: contain;
-    }
-    .header-brand h1 { font-size: 18px; font-weight: 800; line-height: 1.2; }
-    .header-brand p { font-size: 11.5px; color: #e9d5ff; }
-    .header-user {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .header-user-info { text-align: right; line-height: 1.25; }
-    .header-user-name { font-size: 13px; font-weight: 700; }
-    .header-user-nip { font-size: 11px; color: #e9d5ff; }
-    .btn-logout {
-      padding: 6px 13px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 600;
-    }
-    .btn-logout:hover { background: rgba(255, 255, 255, 0.25); }
 
-    /* Stepper */
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .topbar-logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .brand h1 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #FFFFFF;
+    }
+    .brand p {
+      font-size: 0.72rem;
+      color: #E9D5FF;
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+    }
+    .pill-conn { background: rgba(16, 185, 129, 0.22); color: #D1FAE5; }
+    .conn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34D399;
+      display: inline-block;
+    }
+
+    /* ==================== MAIN WORKSPACE ==================== */
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 18px 14px 64px;
+    }
+
     .stepper {
-      margin-top: 18px;
-      background: #ffffff;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-      font-size: 13px;
-      font-weight: 600;
+      margin-bottom: 18px;
+      font-size: 0.84rem;
+      font-weight: 700;
     }
     .step-item { display: flex; align-items: center; gap: 8px; }
     .step-badge {
@@ -302,121 +424,166 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 0.78rem;
+      font-weight: 800;
       flex-shrink: 0;
     }
-    .step-active { background: #4c1d95; color: #ffffff; }
-    .step-done { background: #059669; color: #ffffff; }
-    .step-idle { background: #e2e8f0; color: #475569; }
-    .step-line { flex: 1; height: 2px; background: #e2e8f0; min-width: 16px; }
+    .step-active { background: var(--primary); color: #FFFFFF; }
+    .step-done { background: var(--success); color: #FFFFFF; }
+    .step-idle { background: #E5E7EB; color: #4B5563; }
+    .step-line { flex: 1; height: 2px; background: var(--border); min-width: 16px; }
 
-    /* Main Cards & Form Controls */
-    .main-area { padding: 18px 0 64px; }
-    .section-stack > * + * { margin-top: 18px; }
+    .stack > * + * { margin-top: 16px; }
+
     .card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      padding: 18px 20px;
+      box-shadow: 0 1px 4px rgba(74, 29, 110, 0.05);
     }
-    .card-header {
+
+    .card-head {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 15px;
     }
+
     .card-title {
-      font-size: 15.5px;
+      font-size: 0.98rem;
       font-weight: 800;
-      color: #381363;
+      color: var(--primary);
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .col-span-2 { grid-column: span 2; }
-    .field-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 5px;
-    }
-    .req { color: #dc2626; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .flex-gap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
     .ctrl {
       width: 100%;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #D1C7DF;
       border-radius: 9px;
-      padding: 9px 12px;
-      font-size: 13.5px;
-      background: #ffffff;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      background: #FFFFFF;
       outline: none;
     }
     .ctrl:focus {
-      border-color: #6d28d9;
+      border-color: var(--secondary);
       box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.12);
     }
-    .ctrl-sm { padding: 6px 10px; font-size: 12.5px; }
+    .ctrl-sm { padding: 6px 9px; font-size: 0.82rem; }
     .ctrl-center { text-align: center; }
-    .field-note { font-size: 11.5px; color: #64748b; margin-top: 4px; }
+    .req { color: var(--danger); }
 
-    /* Badges */
     .badge {
       display: inline-block;
-      font-size: 11.5px;
-      font-weight: 700;
       padding: 3px 10px;
       border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
     }
-    .badge-purple { background: #f3e8ff; color: #581c87; border: 1px solid #e9d5ff; }
-    .badge-purple-dark { background: #381363; color: #ffffff; }
-    .badge-green { background: #d1fae5; color: #065f46; }
-    .badge-red { background: #fee2e2; color: #b91c1c; }
-    .badge-gray { background: #f1f5f9; color: #334155; }
-    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-purple { background: #F3E8FF; color: #581C87; border: 1px solid #E9D5FF; }
+    .badge-purple-dark { background: var(--primary); color: #FFFFFF; }
+    .badge-green { background: #D1FAE5; color: #065F46; }
+    .badge-red { background: #FEE2E2; color: #B91C1C; }
+    .badge-gray { background: #F3F4F6; color: #374151; }
+    .badge-amber { background: #FEF3C7; color: #92400E; }
 
-    /* Boxes & Checkboxes */
     .sub-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: var(--tint);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 16px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
     }
-    .sub-box-head {
-      display: flex;
+
+    .file-drop {
+      width: 100%;
+      border: 1.5px dashed var(--secondary);
+      border-radius: 10px;
+      padding: 11px 12px;
+      background: var(--tint);
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .file-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .file-chip {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 7px;
+      background: #F3E8FF;
+      color: var(--primary);
+      border: 1px solid #D8B4FE;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.76rem;
+      font-weight: 600;
     }
+    .file-chip button {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
     .amber-box {
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
       border-radius: 10px;
-      padding: 12px;
-      font-size: 12.5px;
-      color: #78350f;
+      padding: 11px 13px;
+      font-size: 0.82rem;
+      color: #78350F;
       cursor: pointer;
     }
-    .purple-banner-opt {
-      background: #f5f3ff;
-      border: 1px solid #ddd6fe;
+
+    .check-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      background: #FFFFFF;
+    }
+    .check-card:hover { background: var(--tint); }
+    .check-card input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .select-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .purple-opt-banner {
+      background: #F5F0FF;
+      border: 1px solid #DDD6FE;
       border-radius: 10px;
       padding: 12px 14px;
       display: flex;
@@ -425,162 +592,51 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .check-card {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border: 1px solid #e2e8f0;
-      border-radius: 9px;
-      padding: 10px 12px;
-      font-size: 13px;
-      cursor: pointer;
-      background: #ffffff;
-    }
-    .check-card:hover { background: #f8fafc; }
-    .check-card input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: #5b21b6;
-      flex-shrink: 0;
-    }
-    .select-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      border: 1px solid #e2e8f0;
-      border-radius: 9px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-    }
-    .file-drop {
-      width: 100%;
-      border: 1.5px dashed #cbd5e1;
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 13px;
-      background: #f8fafc;
-      cursor: pointer;
-    }
-    .file-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .file-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #f3e8ff;
-      color: #4c1d95;
-      border: 1px solid #d8b4fe;
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .file-chip button {
-      border: none;
-      background: transparent;
-      color: #dc2626;
-      font-weight: 800;
-      font-size: 14px;
-    }
 
     /* Tables */
-    .table-wrap { overflow-x: auto; }
-    .data-table {
+    .tbl-wrap { overflow-x: auto; }
+    .data-tbl {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
-      border: 1px solid #e2e8f0;
+      font-size: 0.84rem;
+      border: 1px solid var(--border);
     }
-    .data-table th {
-      background: #f1f5f9;
-      color: #334155;
-      font-size: 11.5px;
+    .data-tbl th {
+      background: #F5F0FF;
+      color: var(--primary);
+      font-size: 0.74rem;
       text-transform: uppercase;
-      padding: 10px;
-      border-bottom: 1px solid #cbd5e1;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
       text-align: left;
     }
-    .data-table th.center, .data-table td.center { text-align: center; }
-    .data-table td {
-      padding: 10px;
-      border-bottom: 1px solid #e2e8f0;
+    .data-tbl th.center, .data-tbl td.center { text-align: center; }
+    .data-tbl td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #EFEAF5;
       vertical-align: middle;
     }
-    .sub-caption { display: block; font-size: 11px; color: #64748b; font-weight: 400; }
+    .sub-cap { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 400; }
 
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border: none;
-      border-radius: 11px;
-      padding: 11px 20px;
-      font-size: 13.5px;
-      font-weight: 700;
-      text-decoration: none;
-      transition: opacity 0.15s, background 0.15s;
-    }
-    .btn:hover { opacity: 0.92; }
-    .btn-primary { background: #4c1d95; color: #ffffff; box-shadow: 0 4px 12px rgba(76, 29, 149, 0.25); }
-    .btn-success { background: #047857; color: #ffffff; box-shadow: 0 4px 12px rgba(4, 120, 87, 0.25); }
-    .btn-purple-alt { background: #7e22ce; color: #ffffff; }
-    .btn-dark { background: #1e293b; color: #ffffff; }
-    .btn-outline {
-      background: #ffffff;
-      color: #334155;
-      border: 1px solid #cbd5e1;
-    }
-    .btn-outline:hover { background: #f8fafc; }
-    .btn-danger-sm {
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #dc2626;
-      background: #ffffff;
-      border: 1px solid #fecaca;
-      border-radius: 7px;
-    }
-    .btn-danger-sm:hover { background: #fef2f2; }
-    .actions-right { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
-    .actions-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-
-    /* Editor Cards */
-    .warning-banner {
-      background: #fffbeb;
-      border-left: 4px solid #f59e0b;
-      border-radius: 0 12px 12px 0;
-      padding: 14px 16px;
-      color: #78350f;
-      font-size: 13px;
-    }
-    .warning-banner ul { margin-top: 6px; padding-left: 20px; font-size: 12px; }
+    /* Editor Soal Cards */
     .soal-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 1px 3px rgba(74, 29, 110, 0.04);
     }
-    .soal-card > * + * { margin-top: 12px; }
-    .soal-card-top {
+    .soal-card > * + * { margin-top: 11px; }
+    .soal-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      border-bottom: 1px solid #f1f5f9;
-      padding-bottom: 10px;
+      border-bottom: 1px solid #F3EEF9;
+      padding-bottom: 9px;
     }
-    .badge-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .opt-list > * + * { margin-top: 7px; }
+    .opt-list > * + * { margin-top: 6px; }
     .opt-row {
       display: flex;
       align-items: center;
@@ -589,48 +645,50 @@
       border-radius: 8px;
     }
     .opt-row.is-key {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
       padding: 6px 8px;
     }
     .opt-row input[type="radio"], .opt-row input[type="checkbox"] {
       width: 16px;
       height: 16px;
-      accent-color: #dc2626;
+      accent-color: var(--danger);
       flex-shrink: 0;
     }
-    .opt-row.is-key .ctrl { color: #b91c1c; font-weight: 700; }
-    .grid-editor-table {
+    .opt-row.is-key .ctrl { color: #B91C1C; font-weight: 700; }
+
+    .grid-editor-tbl {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12px;
-      border: 1px solid #cbd5e1;
+      font-size: 0.78rem;
+      border: 1px solid #D1C7DF;
     }
-    .grid-editor-table th, .grid-editor-table td {
-      border: 1px solid #cbd5e1;
+    .grid-editor-tbl th, .grid-editor-tbl td {
+      border: 1px solid #D1C7DF;
       padding: 6px;
     }
-    .grid-editor-table thead th { background: #f5f3ff; }
-    .grid-editor-table td.is-key-cell { background: #fef2f2; }
+    .grid-editor-tbl thead th { background: #F5F0FF; }
+    .grid-editor-tbl td.is-key-cell { background: #FEF2F2; }
+
     .details-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: var(--tint);
+      border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 10px 12px;
-      font-size: 12.5px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
     }
-    .details-box summary { font-weight: 700; color: #334155; cursor: pointer; }
+    .details-box summary { font-weight: 700; color: var(--primary); cursor: pointer; }
     .details-grid { margin-top: 10px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 
-    /* Result View */
-    .result-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    /* Result */
+    .result-head { display: flex; align-items: center; gap: 13px; margin-bottom: 16px; }
     .result-check {
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: #d1fae5;
-      color: #047857;
-      font-size: 22px;
+      background: #D1FAE5;
+      color: var(--success);
+      font-size: 1.3rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -642,492 +700,520 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 14px;
-      border: 1px solid #e2e8f0;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
       border-radius: 10px;
       text-decoration: none;
-      color: #381363;
+      color: var(--primary);
       font-weight: 600;
-      font-size: 13px;
-      background: #ffffff;
+      font-size: 0.84rem;
+      background: #FFFFFF;
     }
-    .docx-link-card:hover { background: #f5f3ff; border-color: #c4b5fd; }
+    .docx-link-card:hover { background: var(--tint); border-color: var(--secondary); }
     .docx-link-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .docx-link-open { color: #6d28d9; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+    .docx-link-open { color: var(--secondary); font-size: 0.76rem; font-weight: 700; flex-shrink: 0; }
 
-    /* Loading Overlay */
+    /* Loading & Modal (Style Perangkat Ajar) */
     .loading-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(24, 12, 38, 0.65);
       z-index: 999;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
-    .loading-card {
-      background: #ffffff;
+    .loading-box {
+      background: #FFFFFF;
       border-radius: 18px;
       padding: 26px 24px;
       max-width: 360px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
     }
-    .loader {
-      border: 4px solid #e2e8f0;
-      border-top: 4px solid #4c1d95;
+    .loading-spinner {
+      border: 4px solid #E9D5FF;
+      border-top: 4px solid var(--primary);
       border-radius: 50%;
       width: 44px;
       height: 44px;
       animation: spin 0.85s linear infinite;
       margin: 0 auto 14px;
     }
+    .loading-title { font-size: 1rem; font-weight: 800; color: var(--primary); margin-bottom: 5px; }
+    .loading-sub { font-size: 0.82rem; color: var(--muted); }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Responsive Mobile */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 20px 22px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.24);
+    }
+    .modal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .modal-icon { font-size: 1.35rem; }
+    .modal-title { font-size: 1rem; font-weight: 800; color: var(--primary); }
+    .modal-msg { font-size: 0.86rem; color: #374151; white-space: pre-wrap; margin-bottom: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; }
+
     @media (max-width: 720px) {
       .grid-2, .grid-3, .details-grid { grid-template-columns: 1fr; }
       .col-span-2 { grid-column: span 1; }
-      .stepper { font-size: 11.5px; }
-      .header-user-info { text-align: left; }
+      .stepper { font-size: 0.74rem; padding: 10px 12px; }
+      .login-sheet { padding: 16px 20px 22px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- ==================== HALAMAN LOGIN ==================== -->
-  <div id="loginView" class="login-bg">
-    <div class="login-card">
-      <div class="login-banner">
+  <!-- TOPBAR (MUNCUL SETELAH LOGIN) -->
+  <div id="appTopbar" class="topbar hidden">
+    <div class="topbar-left">
+      <img id="topbarLogo" class="topbar-logo" src="logo.png" alt="Logo" onerror="this.classList.add('hidden')" />
+      <div class="brand">
+        <h1 id="hdrSekolah">Generator Soal Digital — SMAN 1 Cabangbungin</h1>
+        <p>Google Form • Naskah Word • Kisi-Kisi • Kartu Soal • Lembar Telaah MGMP</p>
+      </div>
+    </div>
+    <div id="userBar" class="topbar-right">
+      <span id="lblServerStatus" class="pill pill-conn"><span class="conn-dot"></span>Terhubung</span>
+      <span id="lblUserName" class="pill">Guru</span>
+      <button type="button" class="btn btn-sm btn-secondary" onclick="logout()">Keluar</button>
+    </div>
+  </div>
+
+  <!-- SETUP URL BACKEND (HANYA MUNCUL JIKA API_URL BELUM DIISI DI KODE) -->
+  <div id="setupUrlBox" class="config-bar hidden" style="max-width:680px;margin:16px auto;">
+    <strong>URL Web App Google Apps Script (/exec) belum dipasang.</strong>
+    <div class="flex-gap" style="margin-top:8px;">
+      <input type="text" id="inputApiUrl" class="ctrl ctrl-sm" placeholder="Tempel URL Web App (/exec) di sini..." style="flex:1;min-width:220px;" />
+      <button type="button" class="btn btn-primary btn-sm" onclick="saveLocalApiUrl()">Simpan &amp; Hubungkan</button>
+    </div>
+  </div>
+
+  <!-- LOGIN VIEW (ADAPTASI LANGSUNG DARI PERANGKAT AJAR DIGITAL) -->
+  <div id="loginView" class="login-screen">
+    <div class="login-card-shell">
+      <div class="login-hero">
         <div class="login-logo-wrap">
-          <img id="loginLogoImg" alt="Logo Sekolah" class="login-logo-img hidden" />
-          <span id="loginLogoFallback" class="login-logo-fallback">S</span>
+          <img id="loginLogo" class="login-logo" src="logo.png" alt="Logo SMAN 1 Cabangbungin"
+               onerror="this.classList.add('hidden');document.getElementById('loginLogoFallback').classList.remove('hidden');" />
+          <span id="loginLogoFallback" class="login-logo-fallback hidden">S</span>
         </div>
-        <div>
-          <h1>Generator Soal Digital</h1>
-          <p id="loginSchoolName">SMAN 1 Cabangbungin</p>
+        <div class="login-hero-text">
+          <h1 id="loginAppTitle">Generator Soal Digital</h1>
+          <div id="loginSchoolName" class="login-school">SMAN 1 Cabangbungin</div>
         </div>
       </div>
 
-      <div class="login-body">
-        <h2 class="login-title">Masuk Sistem</h2>
+      <div class="login-sheet">
+        <div class="login-sheet-bar"></div>
+        <h2 class="login-sheet-title">Masuk Sistem</h2>
 
-        <form id="loginForm" onsubmit="handleLoginSubmit(event)">
-          <!-- Nama Guru -->
-          <div class="form-group">
-            <label class="form-label" for="loginNamaInput">Nama Guru</label>
-            <div class="input-wrap">
-              <span class="input-icon-left">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <circle cx="11" cy="11" r="7"></circle>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-              </span>
-              <input id="loginNamaInput" type="text" autocomplete="off"
-                placeholder="Ketik atau pilih nama guru..."
-                onfocus="openTeacherDropdown()"
-                oninput="filterTeacherDropdown(this.value)"
-                class="login-input has-left-icon" />
-              <button type="button" id="btnClearNama" onclick="clearTeacherInput()" class="btn-clear-input hidden">&times;</button>
-            </div>
+        <div id="loginAlert" class="alert alert-err"></div>
 
-            <div id="teacherDropdown" class="teacher-dropdown hidden"></div>
-            <p id="teacherCountHint" class="hint-text">Memuat daftar guru terdaftar...</p>
+        <div class="field">
+          <label for="loginGuruSearch">Nama Guru</label>
+          <input type="hidden" id="loginGuru" />
+          <div class="guru-picker" id="guruPickerWrap">
+            <span class="guru-search-ico">🔍</span>
+            <input type="text" id="loginGuruSearch" class="login-input login-input-search"
+                   placeholder="Ketik atau pilih nama Anda..."
+                   autocomplete="off"
+                   onfocus="openGuruDropdown()"
+                   oninput="filterLoginGuru()"
+                   onkeydown="onGuruSearchKeydown(event)" />
+            <button type="button" id="btnClearGuru" class="guru-clear-btn hidden" onclick="clearLoginGuru()" aria-label="Hapus pilihan">✕</button>
+            <div id="loginGuruList" class="guru-dropdown hidden"></div>
           </div>
-
-          <!-- PIN Akses -->
-          <div class="form-group">
-            <label class="form-label" for="loginPinInput">PIN Akses</label>
-            <div class="input-wrap">
-              <input id="loginPinInput" type="password" inputmode="numeric" autocomplete="current-password"
-                placeholder="Masukkan PIN"
-                class="login-input" />
-              <button type="button" onclick="togglePinVisibility()" title="Tampilkan/Sembunyikan PIN" class="btn-eye">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div id="loginErrorBox" class="error-box hidden"></div>
-
-          <button id="btnLoginSubmit" type="submit" class="btn-login-submit">Masuk</button>
-        </form>
-
-        <div class="login-footer">
-          <p>Kendala login atau lupa PIN? Hubungi <strong>Admin Kurikulum</strong>.</p>
-          <p class="login-version">v2.0.1</p>
+          <div id="loginGuruStatus" class="helper">Memuat daftar guru...</div>
         </div>
+
+        <div class="field">
+          <label for="loginPin">PIN Akses</label>
+          <div class="pin-wrap">
+            <input type="password" id="loginPin" class="login-input"
+                   inputmode="numeric"
+                   autocomplete="current-password"
+                   placeholder="Masukkan PIN"
+                   onkeydown="if(event.key==='Enter') doLogin()" />
+            <button type="button" id="btnTogglePin" class="pin-eye-btn" onclick="togglePinVisibility()" aria-label="Tampilkan PIN">👁️</button>
+          </div>
+        </div>
+
+        <button type="button" id="btnLogin" class="btn btn-primary login-submit-btn" onclick="doLogin()">Masuk</button>
+
+        <div class="login-help">Kendala login atau lupa PIN? Hubungi <strong>Admin Kurikulum</strong>.</div>
+        <div class="login-ver">v2.0.2</div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== HALAMAN UTAMA APLIKASI ==================== -->
-  <div id="appView" class="hidden">
+  <!-- APP MAIN WORKSPACE (MUNCUL SETELAH LOGIN) -->
+  <div id="appMain" class="container hidden">
 
-    <header class="app-header">
-      <div class="container header-inner">
-        <div class="header-brand">
-          <img id="headerLogoImg" alt="" class="header-logo hidden" />
-          <div>
-            <h1>Generator Soal Digital</h1>
-            <p>Google Form • Naskah Word • Kisi-Kisi • Kartu Soal • Lembar Telaah MGMP</p>
-          </div>
+    <!-- Stepper -->
+    <div class="stepper">
+      <div class="step-item">
+        <span id="badgeStep1" class="step-badge step-active">1</span>
+        <span>Input Materi &amp; Aturan</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item">
+        <span id="badgeStep2" class="step-badge step-idle">2</span>
+        <span>Review &amp; Editor Soal</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item">
+        <span id="badgeStep3" class="step-badge step-idle">3</span>
+        <span>Hasil GForm &amp; Word</span>
+      </div>
+    </div>
+
+    <!-- ==================== STEP 1: FORM INPUT ==================== -->
+    <section id="step1Section" class="stack">
+
+      <!-- Card 1: Identitas Ujian -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">1. Identitas Ujian</h2>
+          <span id="penyusunBadge" class="badge badge-purple"></span>
         </div>
-        <div class="header-user">
-          <div class="header-user-info">
-            <div id="headerUserName" class="header-user-name"></div>
-            <div id="headerUserNip" class="header-user-nip"></div>
+
+        <div class="grid-2">
+          <div class="field" style="margin:0;">
+            <label for="mapel">Mata Pelajaran <span class="req">*</span></label>
+            <input id="mapel" type="text" placeholder="Contoh: Pendidikan Agama dan Budi Pekerti" class="ctrl" />
           </div>
-          <button type="button" onclick="handleLogout()" class="btn-logout">Keluar</button>
+          <div class="field" style="margin:0;">
+            <label for="emailGuru">Email Google Guru (Opsional)</label>
+            <input id="emailGuru" type="email" placeholder="Kosongkan jika tidak perlu auto-share / email" class="ctrl" />
+            <div class="helper">Jika diisi, GForm &amp; 4 file Word otomatis dibagikan sebagai Editor dan link dikirim via email.</div>
+          </div>
+          <div class="grid-2">
+            <div class="field" style="margin:0;">
+              <label for="kelas">Kelas <span class="req">*</span></label>
+              <select id="kelas" class="ctrl">
+                <option value="X">Kelas X</option>
+                <option value="XI">Kelas XI</option>
+                <option value="XII">Kelas XII</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="fase">Fase</label>
+              <select id="fase" class="ctrl">
+                <option value="Fase E">Fase E</option>
+                <option value="Fase F">Fase F</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field" style="margin:0;">
+              <label for="bentukKegiatan">Bentuk Kegiatan</label>
+              <input id="bentukKegiatan" type="text" value="PENILAIAN TENGAH SEMESTER" placeholder="PTS / PSAS / Ulangan Harian" class="ctrl" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="alokasiWaktu">Alokasi Waktu</label>
+              <input id="alokasiWaktu" type="text" value="90 menit" class="ctrl" />
+            </div>
+          </div>
+          <div class="field col-span-2" style="margin:0;">
+            <label for="materiInti">Judul Materi Inti (Opsional — tampil di Bagian 1 GForm)</label>
+            <input id="materiInti" type="text" placeholder="Kosongkan agar otomatis diambil dari materi soal (contoh: Sabar dalam menghadapi musibah dan ujian)" class="ctrl" />
+          </div>
         </div>
       </div>
-    </header>
 
-    <div class="container">
-      <!-- Stepper -->
-      <div class="stepper">
-        <div class="step-item">
-          <span id="badgeStep1" class="step-badge step-active">1</span>
-          <span>Input Materi & Aturan</span>
+      <!-- Card 2: Materi Acuan -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">2. Materi Acuan Soal (Teks dan/atau Upload PDF &amp; Gambar)</h2>
         </div>
-        <div class="step-line"></div>
-        <div class="step-item">
-          <span id="badgeStep2" class="step-badge step-idle">2</span>
-          <span>Review & Editor Soal</span>
-        </div>
-        <div class="step-line"></div>
-        <div class="step-item">
-          <span id="badgeStep3" class="step-badge step-idle">3</span>
-          <span>Hasil GForm & Word</span>
+
+        <div class="stack">
+          <div class="field" style="margin:0;">
+            <label for="fileInput">Upload File Materi (PDF / Foto Halaman Buku — Opsional jika teks diisi)</label>
+            <input id="fileInput" type="file" multiple accept=".pdf,image/png,image/jpeg,image/webp" class="file-drop" />
+            <div class="helper">Bisa upload beberapa gambar atau PDF (maksimal total 12 MB agar proses cepat &amp; stabil).</div>
+            <div id="fileList" class="file-chips"></div>
+          </div>
+
+          <div class="field" style="margin:0;">
+            <label for="materiTeks">Teks Materi / CP / TP / Catatan Khusus (Opsional jika upload file)</label>
+            <textarea id="materiTeks" rows="5" placeholder="Tempelkan ringkasan materi, CP/TP, ayat/dalil, atau instruksi khusus cakupan bab yang akan diujikan..." class="ctrl"></textarea>
+          </div>
+
+          <label class="amber-box">
+            <input id="allowMediaPlaceholder" type="checkbox" style="margin-top:3px;width:16px;height:16px;accent-color:#D97706;flex-shrink:0;" />
+            <span>
+              <strong>Izinkan soal dengan penanda gambar/simbol manual</strong> (misal untuk ayat tajwid bergaris bawah, grafik, atau rumus kompleks yang akan Anda tempel sendiri nanti di GForm/Word). Jika <strong>tidak dicentang</strong>, sistem memaksa semua soal 100% mandiri berbasis teks tanpa merujuk gambar.
+            </span>
+          </label>
         </div>
       </div>
 
-      <main class="main-area">
+      <!-- Card 3: Tingkat Kesulitan & Komposisi -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">3. Tingkat Kesulitan &amp; Komposisi Tipe Soal</h2>
+        </div>
 
-        <!-- ==================== STEP 1 ==================== -->
-        <section id="step1Section" class="section-stack">
-
-          <!-- Card 1: Identitas Ujian -->
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">1. Identitas Ujian</h2>
-              <span id="penyusunBadge" class="badge badge-purple"></span>
+        <div class="sub-box">
+          <div class="row-between" style="margin-bottom:10px;">
+            <strong style="font-size:0.84rem;color:var(--primary);">Persentase Tingkat Kesulitan (Wajib Total 100%)</strong>
+            <span id="totalPersenBadge" class="badge badge-green">Total: 100%</span>
+          </div>
+          <div class="grid-3">
+            <div class="field" style="margin:0;">
+              <label for="persenMudah" style="color:#047857;">Mudah (C1–C2) %</label>
+              <input id="persenMudah" type="number" min="0" max="100" value="30" oninput="updateSummaryCounts()" class="ctrl ctrl-sm" />
             </div>
+            <div class="field" style="margin:0;">
+              <label for="persenSedang" style="color:#B45309;">Sedang (C3) %</label>
+              <input id="persenSedang" type="number" min="0" max="100" value="50" oninput="updateSummaryCounts()" class="ctrl ctrl-sm" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="persenSulit" style="color:#B91C1C;">Sulit / HOTS (C4–C5) %</label>
+              <input id="persenSulit" type="number" min="0" max="100" value="20" oninput="updateSummaryCounts()" class="ctrl ctrl-sm" />
+            </div>
+          </div>
+        </div>
 
-            <div class="grid-2">
-              <div>
-                <label class="field-label">Mata Pelajaran <span class="req">*</span></label>
-                <input id="mapel" type="text" placeholder="Contoh: Pendidikan Agama dan Budi Pekerti" class="ctrl" />
-              </div>
-              <div>
-                <label class="field-label">Email Google Guru (Opsional)</label>
-                <input id="emailGuru" type="email" placeholder="Kosongkan jika tidak perlu auto-share / email" class="ctrl" />
-                <p class="field-note">Jika diisi, GForm & 4 file Word otomatis dibagikan sebagai Editor dan link dikirim via email.</p>
-              </div>
-              <div class="grid-2">
-                <div>
-                  <label class="field-label">Kelas <span class="req">*</span></label>
-                  <select id="kelas" class="ctrl">
-                    <option value="X">Kelas X</option>
-                    <option value="XI">Kelas XI</option>
-                    <option value="XII">Kelas XII</option>
+        <div class="row-between" style="margin-bottom:8px;">
+          <strong style="font-size:0.84rem;">Jumlah &amp; Bobot Skor per Tipe Soal GForm</strong>
+          <span id="totalSoalBadge" class="badge badge-purple">Total: 10 Soal</span>
+        </div>
+
+        <div class="tbl-wrap">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>Tipe Soal Google Form</th>
+                <th class="center" style="width:105px;">Jumlah Soal</th>
+                <th class="center" style="width:110px;">Skor / Butir</th>
+                <th>Pengaturan Khusus</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Pilihan Ganda</strong></td>
+                <td class="center"><input id="jmlPg" type="number" min="0" max="50" value="5" oninput="updateSummaryCounts()" class="ctrl ctrl-sm ctrl-center" /></td>
+                <td class="center"><input id="skorPg" type="number" min="1" value="2" class="ctrl ctrl-sm ctrl-center" /></td>
+                <td>
+                  <select id="opsiPg" class="ctrl ctrl-sm" style="width:auto;">
+                    <option value="5" selected>5 Opsi (A–E)</option>
+                    <option value="4">4 Opsi (A–D)</option>
                   </select>
-                </div>
-                <div>
-                  <label class="field-label">Fase</label>
-                  <select id="fase" class="ctrl">
-                    <option value="Fase E">Fase E</option>
-                    <option value="Fase F">Fase F</option>
-                  </select>
-                </div>
-              </div>
-              <div class="grid-2">
-                <div>
-                  <label class="field-label">Bentuk Kegiatan</label>
-                  <input id="bentukKegiatan" type="text" value="PENILAIAN TENGAH SEMESTER" placeholder="PTS / PSAS / Ulangan Harian" class="ctrl" />
-                </div>
-                <div>
-                  <label class="field-label">Alokasi Waktu</label>
-                  <input id="alokasiWaktu" type="text" value="90 menit" class="ctrl" />
-                </div>
-              </div>
-              <div class="col-span-2">
-                <label class="field-label">Judul Materi Inti (Opsional — tampil di Bagian 1 GForm)</label>
-                <input id="materiInti" type="text" placeholder="Kosongkan agar otomatis diambil dari materi soal (contoh: Sabar dalam menghadapi musibah dan ujian)" class="ctrl" />
-              </div>
-            </div>
-          </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Kotak Centang</strong><span class="sub-cap">Banyak jawaban benar</span></td>
+                <td class="center"><input id="jmlCheckbox" type="number" min="0" max="50" value="2" oninput="updateSummaryCounts()" class="ctrl ctrl-sm ctrl-center" /></td>
+                <td class="center"><input id="skorCheckbox" type="number" min="1" value="3" class="ctrl ctrl-sm ctrl-center" /></td>
+                <td style="font-size:0.78rem;color:var(--muted);">Jumlah opsi (4–6) &amp; jumlah kunci benar (2–4) otomatis bervariasi.</td>
+              </tr>
+              <tr>
+                <td><strong>Kisi Pilihan Ganda</strong><span class="sub-cap">1 jawaban per baris</span></td>
+                <td class="center"><input id="jmlGridPg" type="number" min="0" max="50" value="1" oninput="updateSummaryCounts()" class="ctrl ctrl-sm ctrl-center" /></td>
+                <td class="center">
+                  <input id="skorGridPg" type="number" min="1" value="1" class="ctrl ctrl-sm ctrl-center" />
+                  <span class="sub-cap">per baris</span>
+                </td>
+                <td style="font-size:0.78rem;color:var(--muted);">Jumlah baris &amp; kolom otomatis bervariasi antar nomor.</td>
+              </tr>
+              <tr>
+                <td><strong>Petak Kotak Centang</strong><span class="sub-cap">Multi jawaban per baris</span></td>
+                <td class="center"><input id="jmlGridCheckbox" type="number" min="0" max="50" value="1" oninput="updateSummaryCounts()" class="ctrl ctrl-sm ctrl-center" /></td>
+                <td class="center">
+                  <input id="skorGridCheckbox" type="number" min="1" value="2" class="ctrl ctrl-sm ctrl-center" />
+                  <span class="sub-cap">per baris</span>
+                </td>
+                <td style="font-size:0.78rem;color:var(--muted);">Baris &amp; kolom bervariasi, jawaban benar beragam per baris.</td>
+              </tr>
+              <tr>
+                <td><strong>Isian Singkat</strong><span class="sub-cap">Jawaban objektif 1–3 kata</span></td>
+                <td class="center"><input id="jmlShort" type="number" min="0" max="50" value="1" oninput="updateSummaryCounts()" class="ctrl ctrl-sm ctrl-center" /></td>
+                <td class="center"><input id="skorShort" type="number" min="1" value="3" class="ctrl ctrl-sm ctrl-center" /></td>
+                <td style="font-size:0.78rem;color:var(--muted);">Dilengkapi variasi kunci jawaban otomatis di GForm.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-          <!-- Card 2: Materi Acuan -->
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">2. Materi Acuan Soal (Teks dan/atau Upload PDF & Gambar)</h2>
-            </div>
+      <!-- Card 4: Struktur Bagian & Aturan GForm -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">4. Struktur Bagian &amp; Aturan Google Form (Opsional)</h2>
+        </div>
 
-            <div class="section-stack">
-              <div>
-                <label class="field-label">Upload File Materi (PDF / Foto Halaman Buku — Opsional jika teks diisi)</label>
-                <input id="fileInput" type="file" multiple accept=".pdf,image/png,image/jpeg,image/webp" class="file-drop" />
-                <p class="field-note">Bisa upload beberapa gambar atau PDF (maksimal total 12 MB agar proses cepat & stabil).</p>
-                <div id="fileList" class="file-chips"></div>
-              </div>
-
-              <div>
-                <label class="field-label">Teks Materi / CP / TP / Catatan Khusus (Opsional jika upload file)</label>
-                <textarea id="materiTeks" rows="5" placeholder="Tempelkan ringkasan materi, CP/TP, ayat/dalil, atau instruksi khusus cakupan bab yang akan diujikan..." class="ctrl"></textarea>
-              </div>
-
-              <label class="amber-box">
-                <input id="allowMediaPlaceholder" type="checkbox" style="margin-top:3px;width:16px;height:16px;accent-color:#d97706;flex-shrink:0;" />
-                <span>
-                  <b>Izinkan soal dengan penanda gambar/simbol manual</b> (misal untuk ayat tajwid bergaris bawah, grafik, atau rumus kompleks yang akan Anda tempel sendiri nanti di GForm/Word). Jika <b>tidak dicentang</b>, sistem memaksa semua soal 100% mandiri berbasis teks tanpa merujuk gambar.
-                </span>
-              </label>
-            </div>
-          </div>
-
-          <!-- Card 3: Tingkat Kesulitan & Komposisi -->
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">3. Tingkat Kesulitan & Komposisi Tipe Soal</h2>
-            </div>
-
-            <div class="sub-box">
-              <div class="sub-box-head">
-                <span style="font-size:13.5px;font-weight:700;">Persentase Tingkat Kesulitan (Wajib Total 100%)</span>
-                <span id="totalPersenBadge" class="badge badge-green">Total: 100%</span>
-              </div>
-              <div class="grid-3">
-                <div>
-                  <label class="field-label" style="color:#047857;">Mudah (C1–C2) %</label>
-                  <input id="persenMudah" type="number" min="0" max="100" value="30" oninput="updateSummaryCounts()" class="ctrl ctrl-sm" />
-                </div>
-                <div>
-                  <label class="field-label" style="color:#b45309;">Sedang (C3) %</label>
-                  <input id="persenSedang" type="number" min="0" max="100" value="50" oninput="updateSummaryCounts()" class="ctrl ctrl-sm" />
-                </div>
-                <div>
-                  <label class="field-label" style="color:#b91c1c;">Sulit / HOTS (C4–C5) %</label>
-                  <input id="persenSulit" type="number" min="0" max="100" value="20" oninput="updateSummaryCounts()" class="ctrl ctrl-sm" />
-                </div>
-              </div>
-            </div>
-
-            <div class="sub-box-head">
-              <span style="font-size:13.5px;font-weight:700;">Jumlah & Bobot Skor per Tipe Soal GForm</span>
-              <span id="totalSoalBadge" class="badge badge-purple">Total: 10 Soal</span>
-            </div>
-
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Tipe Soal Google Form</th>
-                    <th class="center" style="width:110px;">Jumlah Soal</th>
-                    <th class="center" style="width:115px;">Skor / Butir</th>
-                    <th>Pengaturan Khusus</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>Pilihan Ganda</strong></td>
-                    <td class="center"><input id="jmlPg" type="number" min="0" max="50" value="5" oninput="updateSummaryCounts()" class="ctrl ctrl-sm ctrl-center" /></td>
-                    <td class="center"><input id="skorPg" type="number" min="1" value="2" class="ctrl ctrl-sm ctrl-center" /></td>
-                    <td>
-                      <select id="opsiPg" class="ctrl ctrl-sm" style="width:auto;">
-                        <option value="5" selected>5 Opsi (A–E)</option>
-                        <option value="4">4 Opsi (A–D)</option>
-                      </select>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Kotak Centang</strong><span class="sub-caption">Banyak jawaban benar</span></td>
-                    <td class="center"><input id="jmlCheckbox" type="number" min="0" max="50" value="2" oninput="updateSummaryCounts()" class="ctrl ctrl-sm ctrl-center" /></td>
-                    <td class="center"><input id="skorCheckbox" type="number" min="1" value="3" class="ctrl ctrl-sm ctrl-center" /></td>
-                    <td style="font-size:12px;color:#64748b;">Jumlah opsi (4–6) & jumlah kunci benar (2–4) otomatis bervariasi.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Kisi Pilihan Ganda</strong><span class="sub-caption">1 jawaban per baris</span></td>
-                    <td class="center"><input id="jmlGridPg" type="number" min="0" max="50" value="1" oninput="updateSummaryCounts()" class="ctrl ctrl-sm ctrl-center" /></td>
-                    <td class="center">
-                      <input id="skorGridPg" type="number" min="1" value="1" class="ctrl ctrl-sm ctrl-center" />
-                      <span class="sub-caption">per baris</span>
-                    </td>
-                    <td style="font-size:12px;color:#64748b;">Jumlah baris & kolom otomatis bervariasi antar nomor.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Petak Kotak Centang</strong><span class="sub-caption">Multi jawaban per baris</span></td>
-                    <td class="center"><input id="jmlGridCheckbox" type="number" min="0" max="50" value="1" oninput="updateSummaryCounts()" class="ctrl ctrl-sm ctrl-center" /></td>
-                    <td class="center">
-                      <input id="skorGridCheckbox" type="number" min="1" value="2" class="ctrl ctrl-sm ctrl-center" />
-                      <span class="sub-caption">per baris</span>
-                    </td>
-                    <td style="font-size:12px;color:#64748b;">Baris & kolom bervariasi, jawaban benar beragam per baris.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Isian Singkat</strong><span class="sub-caption">Jawaban objektif 1–3 kata</span></td>
-                    <td class="center"><input id="jmlShort" type="number" min="0" max="50" value="1" oninput="updateSummaryCounts()" class="ctrl ctrl-sm ctrl-center" /></td>
-                    <td class="center"><input id="skorShort" type="number" min="1" value="3" class="ctrl ctrl-sm ctrl-center" /></td>
-                    <td style="font-size:12px;color:#64748b;">Dilengkapi variasi kunci jawaban otomatis di GForm.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Card 4: Aturan GForm -->
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">4. Struktur Bagian & Aturan Google Form (Opsional)</h2>
-            </div>
-
-            <div class="grid-2">
-              <div class="purple-banner-opt col-span-2">
-                <div>
-                  <strong style="color:#381363;font-size:13.5px;display:block;">Pembagian Bagian (Section) Soal di Google Form:</strong>
-                  <span style="font-size:12px;color:#581c87;">Pilih apakah tiap jenis soal dibuatkan bagian tersendiri atau digabung jadi satu.</span>
-                </div>
-                <select id="optSectionMode" class="ctrl ctrl-sm" style="width:auto;font-weight:700;border-color:#c4b5fd;color:#381363;">
-                  <option value="split" selected>Pisah per Tipe Soal (1 Tipe = 1 Bagian)</option>
-                  <option value="merge">Gabung Semua Tipe dalam 1 Bagian</option>
-                </select>
-              </div>
-
-              <label class="check-card">
-                <input id="optIdentity" type="checkbox" checked />
-                <span>Sertakan Biodata (Nama & Kelas) di Bagian 1</span>
-              </label>
-              <label class="check-card">
-                <input id="optRequiredAll" type="checkbox" checked />
-                <span>Wajib dijawab untuk semua soal (Required)</span>
-              </label>
-              <label class="check-card">
-                <input id="optRequiredPerRow" type="checkbox" checked />
-                <span>Perlu satu jawaban di setiap baris (Kisi/Petak)</span>
-              </label>
-              <label class="check-card">
-                <input id="optLimitOnePerCol" type="checkbox" />
-                <span>Batasi 1 jawaban per kolom (Kisi/Petak — menjodohkan)</span>
-              </label>
-              <label class="check-card">
-                <input id="optShuffleOptions" type="checkbox" />
-                <span>Acak urutan opsi jawaban (PG & Kotak Centang)</span>
-              </label>
-              <label class="check-card">
-                <input id="optShuffleGridRows" type="checkbox" />
-                <span>Acak urutan baris (Kisi PG & Petak Kotak Centang)</span>
-              </label>
-              <label class="check-card">
-                <input id="optShuffleQuestions" type="checkbox" />
-                <span>Acak urutan soal di dalam setiap bagian GForm</span>
-              </label>
-
-              <div class="select-card">
-                <span>Validasi Kotak Centang:</span>
-                <select id="optCheckboxVal" class="ctrl ctrl-sm" style="width:auto;">
-                  <option value="none">Tidak ada (Bebas)</option>
-                  <option value="exact">Pilih tepat sejumlah kunci</option>
-                  <option value="max">Pilih maksimal sejumlah kunci</option>
-                </select>
-              </div>
-
-              <div class="select-card col-span-2">
-                <span>Validasi Isian Singkat:</span>
-                <select id="optShortVal" class="ctrl ctrl-sm" style="width:auto;">
-                  <option value="none">Tidak ada (Bebas)</option>
-                  <option value="max_length_50">Batas panjang maksimal 50 karakter</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div class="actions-right">
-            <button id="btnGenerate" type="button" onclick="handleGenerateDraft()" class="btn btn-primary">
-              <span>Buat Draf Soal & Kisi-Kisi</span>
-              <span>&rarr;</span>
-            </button>
-          </div>
-        </section>
-
-        <!-- ==================== STEP 2: EDITOR ==================== -->
-        <section id="step2Section" class="section-stack hidden">
-          <div class="card actions-between">
+        <div class="grid-2">
+          <div class="purple-opt-banner col-span-2">
             <div>
-              <h2 class="card-title">Review & Editor Soal Sebelum Ekspor</h2>
-              <p id="editorStats" style="font-size:12px;color:#475569;margin-top:3px;"></p>
+              <strong style="color:var(--primary);font-size:0.86rem;display:block;">Pembagian Bagian (Section) Soal di Google Form:</strong>
+              <span style="font-size:0.77rem;color:#581C87;">Pilih apakah tiap jenis soal dibuatkan bagian tersendiri atau digabung jadi satu.</span>
             </div>
-            <div class="actions-right">
-              <button type="button" onclick="goToStep(1)" class="btn btn-outline">&larr; Kembali ke Input</button>
-              <button id="btnExport" type="button" onclick="handleExportAll()" class="btn btn-success">Ekspor ke GForm & 4 File Word (.docx)</button>
-            </div>
+            <select id="optSectionMode" class="ctrl ctrl-sm" style="width:auto;font-weight:700;color:var(--primary);">
+              <option value="split" selected>Pisah per Tipe Soal (1 Tipe = 1 Bagian)</option>
+              <option value="merge">Gabung Semua Tipe dalam 1 Bagian</option>
+            </select>
           </div>
 
-          <div id="warningBox" class="warning-banner hidden">
-            <strong>Peringatan Validasi Otomatis:</strong>
-            <ul id="warningList"></ul>
+          <label class="check-card">
+            <input id="optIdentity" type="checkbox" checked />
+            <span>Sertakan Biodata (Nama &amp; Kelas) di Bagian 1</span>
+          </label>
+          <label class="check-card">
+            <input id="optRequiredAll" type="checkbox" checked />
+            <span>Wajib dijawab untuk semua soal (Required)</span>
+          </label>
+          <label class="check-card">
+            <input id="optRequiredPerRow" type="checkbox" checked />
+            <span>Perlu satu jawaban di setiap baris (Kisi/Petak)</span>
+          </label>
+          <label class="check-card">
+            <input id="optLimitOnePerCol" type="checkbox" />
+            <span>Batasi 1 jawaban per kolom (Kisi/Petak — menjodohkan)</span>
+          </label>
+          <label class="check-card">
+            <input id="optShuffleOptions" type="checkbox" />
+            <span>Acak urutan opsi jawaban (PG &amp; Kotak Centang)</span>
+          </label>
+          <label class="check-card">
+            <input id="optShuffleGridRows" type="checkbox" />
+            <span>Acak urutan baris (Kisi PG &amp; Petak Kotak Centang)</span>
+          </label>
+          <label class="check-card">
+            <input id="optShuffleQuestions" type="checkbox" />
+            <span>Acak urutan soal di dalam setiap bagian GForm</span>
+          </label>
+
+          <div class="select-card">
+            <span>Validasi Kotak Centang:</span>
+            <select id="optCheckboxVal" class="ctrl ctrl-sm" style="width:auto;">
+              <option value="none">Tidak ada (Bebas)</option>
+              <option value="exact">Pilih tepat sejumlah kunci</option>
+              <option value="max">Pilih maksimal sejumlah kunci</option>
+            </select>
           </div>
 
-          <div id="editorContainer" class="section-stack"></div>
-
-          <div class="actions-between">
-            <button type="button" onclick="goToStep(1)" class="btn btn-outline">&larr; Ubah Pengaturan</button>
-            <button type="button" onclick="handleExportAll()" class="btn btn-success">Finalisasi & Ekspor Semua Dokumen &rarr;</button>
+          <div class="select-card col-span-2">
+            <span>Validasi Isian Singkat:</span>
+            <select id="optShortVal" class="ctrl ctrl-sm" style="width:auto;">
+              <option value="none">Tidak ada (Bebas)</option>
+              <option value="max_length_50">Batas panjang maksimal 50 karakter</option>
+            </select>
           </div>
-        </section>
+        </div>
+      </div>
 
-        <!-- ==================== STEP 3: HASIL ==================== -->
-        <section id="step3Section" class="section-stack hidden">
-          <div class="card" style="border-color:#a7f3d0;">
-            <div class="result-head">
-              <div class="result-check">✓</div>
-              <div>
-                <h2 style="font-size:18px;font-weight:800;color:#065f46;">Paket Perangkat Soal Berhasil Dibuat!</h2>
-                <p id="resultSubtitle" style="font-size:12.5px;color:#475569;margin-top:2px;"></p>
-              </div>
-            </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button id="btnGenerate" type="button" onclick="handleGenerateDraft()" class="btn btn-primary" style="padding:12px 24px;">
+          ✨ Buat Draf Soal &amp; Kisi-Kisi &rarr;
+        </button>
+      </div>
+    </section>
 
-            <div id="mediaReminderBox" class="warning-banner hidden" style="margin-bottom:16px;border-radius:10px;border:1px solid #fcd34d;">
-              <strong>Pengingat: Soal Berikut Memerlukan Penyisipan Gambar/Simbol Manual</strong>
-              <ul id="mediaReminderList"></ul>
-            </div>
+    <!-- ==================== STEP 2: EDITOR ==================== -->
+    <section id="step2Section" class="stack hidden">
+      <div class="card row-between">
+        <div>
+          <h2 class="card-title">Review &amp; Editor Soal Sebelum Ekspor</h2>
+          <div id="editorStats" class="helper" style="margin-top:3px;"></div>
+        </div>
+        <div class="flex-gap">
+          <button type="button" onclick="goToStep(1)" class="btn btn-secondary btn-sm">&larr; Kembali ke Input</button>
+          <button id="btnExport" type="button" onclick="handleExportAll()" class="btn btn-success btn-sm">Ekspor ke GForm &amp; 4 File Word (.docx)</button>
+        </div>
+      </div>
 
-            <div id="shareNotesBox" class="error-box hidden" style="margin-bottom:16px;">
-              <strong>Catatan Berbagi Akses:</strong>
-              <ul id="shareNotesList" style="padding-left:18px;margin-top:4px;"></ul>
-            </div>
+      <div id="warningBox" class="alert alert-warn">
+        <strong>⚠️ Peringatan Validasi Otomatis:</strong>
+        <ul id="warningList" style="padding-left:18px;margin-top:6px;"></ul>
+      </div>
 
-            <div class="grid-3" style="margin-bottom:20px;">
-              <a id="linkFolder" href="#" target="_blank" class="btn btn-primary">Buka Folder Google Drive</a>
-              <a id="linkFormEdit" href="#" target="_blank" class="btn btn-purple-alt">Buka Editor Google Form</a>
-              <a id="linkFormResponder" href="#" target="_blank" class="btn btn-success">Buka Link Ujian Siswa</a>
-            </div>
+      <div id="editorContainer" class="stack"></div>
 
-            <div style="border-top:1px solid #e2e8f0;padding-top:16px;">
-              <h3 style="font-size:14px;font-weight:700;color:#334155;margin-bottom:12px;">4 Dokumen Word (.docx) Siap Cetak / Edit:</h3>
-              <div id="docxLinksList" class="grid-2"></div>
-            </div>
+      <div class="row-between">
+        <button type="button" onclick="goToStep(1)" class="btn btn-secondary">&larr; Ubah Pengaturan</button>
+        <button type="button" onclick="handleExportAll()" class="btn btn-success">Finalisasi &amp; Ekspor Semua Dokumen &rarr;</button>
+      </div>
+    </section>
 
-            <div class="actions-right" style="margin-top:20px;padding-top:16px;border-top:1px solid #e2e8f0;">
-              <button type="button" onclick="resetForNewExam()" class="btn btn-dark">+ Buat Paket Soal Baru</button>
-            </div>
+    <!-- ==================== STEP 3: HASIL EKSPOR ==================== -->
+    <section id="step3Section" class="stack hidden">
+      <div class="card" style="border-color:#A7F3D0;">
+        <div class="result-head">
+          <div class="result-check">✓</div>
+          <div>
+            <h2 style="font-size:1.1rem;font-weight:800;color:#065F46;">Paket Perangkat Soal Berhasil Dibuat!</h2>
+            <p id="resultSubtitle" class="helper" style="margin-top:2px;"></p>
           </div>
-        </section>
+        </div>
 
-      </main>
+        <div id="mediaReminderBox" class="alert alert-warn">
+          <strong>📌 Pengingat: Soal Berikut Memerlukan Penyisipan Gambar/Simbol Manual</strong>
+          <ul id="mediaReminderList" style="padding-left:18px;margin-top:6px;"></ul>
+        </div>
+
+        <div id="shareNotesBox" class="alert alert-err">
+          <strong>Catatan Berbagi Akses:</strong>
+          <ul id="shareNotesList" style="padding-left:18px;margin-top:4px;"></ul>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:18px;">
+          <a id="linkFolder" href="#" target="_blank" class="btn btn-primary">📂 Buka Folder Drive</a>
+          <a id="linkFormEdit" href="#" target="_blank" class="btn btn-purple-alt">📝 Buka Editor GForm</a>
+          <a id="linkFormResponder" href="#" target="_blank" class="btn btn-success">🔗 Link Ujian Siswa</a>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:14px;">
+          <h3 style="font-size:0.88rem;font-weight:800;color:var(--primary);margin-bottom:10px;">4 Dokumen Word (.docx) Siap Cetak / Edit:</h3>
+          <div id="docxLinksList" class="grid-2"></div>
+        </div>
+
+        <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;">
+          <button type="button" onclick="resetForNewExam()" class="btn btn-dark">+ Buat Paket Soal Baru</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- LOADING OVERLAY -->
+  <div id="appLoading" class="loading-overlay hidden" role="status" aria-live="polite">
+    <div class="loading-box">
+      <div class="loading-spinner"></div>
+      <div id="appLoadingTitle" class="loading-title">Memuat Data...</div>
+      <div id="appLoadingSub" class="loading-sub">Mohon tunggu, jangan tutup halaman ini.</div>
     </div>
   </div>
 
-  <!-- Loading Overlay -->
-  <div id="loadingOverlay" class="loading-overlay hidden">
-    <div class="loading-card">
-      <div class="loader"></div>
-      <h3 id="loadingTitle" style="font-size:16px;font-weight:800;color:#381363;margin-bottom:6px;">Memproses...</h3>
-      <p id="loadingDesc" style="font-size:12.5px;color:#475569;">Mohon tunggu, jangan tutup halaman ini.</p>
+  <!-- MODAL DIALOG NOTIFIKASI -->
+  <div id="appModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDialog()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="appModalIcon" class="modal-icon">ℹ️</span>
+        <h3 id="appModalTitle" class="modal-title">Informasi</h3>
+      </div>
+      <p id="appModalMsg" class="modal-msg"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeDialog()">OK</button>
+      </div>
     </div>
   </div>
 
@@ -1135,38 +1221,62 @@
   // =========================================================================
   // WAJIB DIISI: Tempel URL Aplikasi Web (/exec) hasil Deploy Apps Script Anda
   // =========================================================================
-  const API_URL = "https://script.google.com/macros/s/AKfycbwb6CC_0gO3-Rt4GgPm3wLAyUZBp1c-lWEDpY1EGQsL1vpYRJQyJW_uTlwmQ4Wj8jcc/exec";
+  const DEFAULT_API_URL = "ISI_URL_WEB_APP_EXEC_ANDA_DISINI";
 
   const SESSION_KEY = "generator_soal_user_v2";
+  const LOCAL_API_KEY = "generator_soal_api_url";
+
   let teacherList = [];
+  let filteredTeachers = [];
+  let activeDropIdx = -1;
   let currentUser = null; // { nama, nip, email, pin }
   let uploadedAttachments = [];
   let currentDraft = null;
   let currentWarnings = [];
+
+  function getApiUrl() {
+    if (DEFAULT_API_URL && !DEFAULT_API_URL.includes("ISI_URL_WEB_APP")) {
+      return DEFAULT_API_URL.trim();
+    }
+    return (localStorage.getItem(LOCAL_API_KEY) || "").trim();
+  }
+
+  function saveLocalApiUrl() {
+    const val = document.getElementById("inputApiUrl").value.trim();
+    if (!val || !val.startsWith("https://")) {
+      return showDialog("URL Tidak Valid", "Tempel URL Web App Google Apps Script yang diawali https:// dan berakhiran /exec.", "⚠️");
+    }
+    localStorage.setItem(LOCAL_API_KEY, val);
+    document.getElementById("setupUrlBox").classList.add("hidden");
+    initAppAndTeachers();
+  }
 
   window.addEventListener("DOMContentLoaded", () => {
     updateSummaryCounts();
     initAppAndTeachers();
 
     document.addEventListener("click", (e) => {
-      const dd = document.getElementById("teacherDropdown");
-      const inp = document.getElementById("loginNamaInput");
-      if (dd && inp && !dd.contains(e.target) && e.target !== inp) {
-        dd.classList.add("hidden");
+      const wrap = document.getElementById("guruPickerWrap");
+      const list = document.getElementById("loginGuruList");
+      if (wrap && list && !wrap.contains(e.target)) {
+        list.classList.add("hidden");
       }
     });
   });
 
-  // ==================== INIT & LOGIN ====================
+  // ==================== INIT & LOGIN (PERANGKAT AJAR PATTERN) ====================
   async function initAppAndTeachers() {
-    const hint = document.getElementById("teacherCountHint");
+    const statusEl = document.getElementById("loginGuruStatus");
+    const apiUrl = getApiUrl();
 
-    if (!API_URL || API_URL.includes("ISI_URL_WEB_APP")) {
-      hint.textContent = "URL Server (/exec) belum diisi di kode index.html!";
-      hint.className = "hint-text error";
+    if (!apiUrl) {
+      document.getElementById("setupUrlBox").classList.remove("hidden");
+      statusEl.textContent = "URL Server (/exec) belum dipasang.";
+      statusEl.style.color = "#DC2626";
       return;
     }
 
+    // Pulihkan sesi login jika masih di tab yang sama
     try {
       const saved = sessionStorage.getItem(SESSION_KEY);
       if (saved) {
@@ -1176,105 +1286,157 @@
     } catch (e) {}
 
     try {
-      const res = await fetch(API_URL);
+      const res = await fetch(apiUrl);
       const data = await res.json();
       if (data.status === "ok") {
         teacherList = Array.isArray(data.teachers) ? data.teachers : [];
         if (data.schoolName) {
           document.getElementById("loginSchoolName").textContent = data.schoolName;
+          document.getElementById("hdrSekolah").textContent = "Generator Soal Digital — " + data.schoolName;
         }
         if (data.logoDataUri) {
-          const lImg = document.getElementById("loginLogoImg");
-          const hImg = document.getElementById("headerLogoImg");
+          const lImg = document.getElementById("loginLogo");
+          const tImg = document.getElementById("topbarLogo");
           lImg.src = data.logoDataUri;
           lImg.classList.remove("hidden");
           document.getElementById("loginLogoFallback").classList.add("hidden");
-          hImg.src = data.logoDataUri;
-          hImg.classList.remove("hidden");
+          tImg.src = data.logoDataUri;
+          tImg.classList.remove("hidden");
         }
-        hint.className = "hint-text";
-        hint.textContent = teacherList.length > 0
+        statusEl.style.color = "";
+        statusEl.textContent = teacherList.length > 0
           ? `${teacherList.length} guru terdaftar — ketik sebagian nama untuk cari cepat.`
-          : `Belum ada data guru di tab Users_Guru Sheet Master.`;
+          : "Belum ada data guru di tab Users_Guru Sheet Master.";
       } else {
         throw new Error(data.message || "Gagal memuat data server.");
       }
     } catch (e) {
-      hint.textContent = "Gagal terhubung ke server: " + e.message;
-      hint.className = "hint-text error";
+      statusEl.textContent = "Gagal terhubung ke server: " + e.message;
+      statusEl.style.color = "#DC2626";
     }
   }
 
-  function openTeacherDropdown() {
-    filterTeacherDropdown(document.getElementById("loginNamaInput").value);
+  function openGuruDropdown() {
+    filterLoginGuru();
   }
 
-  function filterTeacherDropdown(query) {
-    const dd = document.getElementById("teacherDropdown");
-    const btnClear = document.getElementById("btnClearNama");
-    const q = String(query || "").trim().toLowerCase();
+  function filterLoginGuru() {
+    const q = document.getElementById("loginGuruSearch").value.trim().toLowerCase();
+    document.getElementById("btnClearGuru").classList.toggle("hidden", q.length === 0);
+    document.getElementById("loginGuru").value = "";
 
-    btnClear.classList.toggle("hidden", q.length === 0);
-
-    const filtered = q
+    filteredTeachers = q
       ? teacherList.filter(name => name.toLowerCase().includes(q))
-      : teacherList;
+      : teacherList.slice();
+    activeDropIdx = -1;
 
-    if (filtered.length === 0) {
-      dd.innerHTML = `<div class="teacher-empty">Nama guru tidak ditemukan.</div>`;
+    renderGuruDropdown();
+  }
+
+  function renderGuruDropdown() {
+    const list = document.getElementById("loginGuruList");
+    if (filteredTeachers.length === 0) {
+      list.innerHTML = `<div class="guru-opt-empty">Nama guru tidak ditemukan.</div>`;
     } else {
-      dd.innerHTML = filtered.map(name => `
-        <button type="button" onmousedown="selectTeacher('${escapeJs(name)}')" class="teacher-item">
+      list.innerHTML = filteredTeachers.map((name, idx) => `
+        <button type="button" class="guru-opt ${idx === activeDropIdx ? "active" : ""}"
+                onmousedown="selectLoginGuru('${escapeJs(name)}')">
           ${escapeHtml(name)}
         </button>
       `).join("");
     }
-    dd.classList.remove("hidden");
+    list.classList.remove("hidden");
   }
 
-  function selectTeacher(name) {
-    document.getElementById("loginNamaInput").value = name;
-    document.getElementById("btnClearNama").classList.remove("hidden");
-    document.getElementById("teacherDropdown").classList.add("hidden");
-    document.getElementById("loginPinInput").focus();
+  function onGuruSearchKeydown(e) {
+    const list = document.getElementById("loginGuruList");
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (list.classList.contains("hidden")) openGuruDropdown();
+      if (filteredTeachers.length > 0) {
+        activeDropIdx = (activeDropIdx + 1) % filteredTeachers.length;
+        renderGuruDropdown();
+      }
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (filteredTeachers.length > 0) {
+        activeDropIdx = (activeDropIdx - 1 + filteredTeachers.length) % filteredTeachers.length;
+        renderGuruDropdown();
+      }
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (activeDropIdx >= 0 && filteredTeachers[activeDropIdx]) {
+        selectLoginGuru(filteredTeachers[activeDropIdx]);
+      } else if (filteredTeachers.length === 1) {
+        selectLoginGuru(filteredTeachers[0]);
+      } else {
+        list.classList.add("hidden");
+        document.getElementById("loginPin").focus();
+      }
+    } else if (e.key === "Escape") {
+      list.classList.add("hidden");
+    }
   }
 
-  function clearTeacherInput() {
-    const inp = document.getElementById("loginNamaInput");
+  function selectLoginGuru(name) {
+    document.getElementById("loginGuru").value = name;
+    document.getElementById("loginGuruSearch").value = name;
+    document.getElementById("btnClearGuru").classList.remove("hidden");
+    document.getElementById("loginGuruList").classList.add("hidden");
+    document.getElementById("loginPin").focus();
+  }
+
+  function clearLoginGuru() {
+    document.getElementById("loginGuru").value = "";
+    const inp = document.getElementById("loginGuruSearch");
     inp.value = "";
-    document.getElementById("btnClearNama").classList.add("hidden");
+    document.getElementById("btnClearGuru").classList.add("hidden");
     inp.focus();
-    filterTeacherDropdown("");
+    filterLoginGuru();
   }
 
   function togglePinVisibility() {
-    const inp = document.getElementById("loginPinInput");
-    inp.type = inp.type === "password" ? "text" : "password";
+    const inp = document.getElementById("loginPin");
+    const btn = document.getElementById("btnTogglePin");
+    if (inp.type === "password") {
+      inp.type = "text";
+      btn.textContent = "🙈";
+    } else {
+      inp.type = "password";
+      btn.textContent = "👁️";
+    }
   }
 
-  async function handleLoginSubmit(e) {
-    e.preventDefault();
-    const nama = document.getElementById("loginNamaInput").value.trim();
-    const pin = document.getElementById("loginPinInput").value.trim();
-    const errBox = document.getElementById("loginErrorBox");
-    const btn = document.getElementById("btnLoginSubmit");
-
-    errBox.classList.add("hidden");
-
-    if (!nama || !pin) {
-      errBox.textContent = "Harap pilih Nama Guru dan masukkan PIN Akses.";
-      errBox.classList.remove("hidden");
+  function showLoginAlert(msg) {
+    const el = document.getElementById("loginAlert");
+    if (!msg) {
+      el.classList.remove("show");
+      el.textContent = "";
       return;
     }
+    el.textContent = msg;
+    el.classList.add("show");
+  }
 
+  async function doLogin() {
+    showLoginAlert("");
+    const nama = (document.getElementById("loginGuru").value || document.getElementById("loginGuruSearch").value).trim();
+    const pin = document.getElementById("loginPin").value.trim();
+
+    if (!nama || !pin) {
+      return showLoginAlert("Harap pilih Nama Guru dan masukkan PIN Akses.");
+    }
+
+    const btn = document.getElementById("btnLogin");
     btn.disabled = true;
     btn.textContent = "Memverifikasi...";
 
     try {
       const res = await postToGas({ action: "login", nama: nama, pin: pin });
       if (res.status !== "success" || !res.user) {
-        throw new Error(res.message || "Login gagal.");
+        throw new Error(res.message || "Nama guru atau PIN tidak sesuai.");
       }
+
       currentUser = {
         nama: res.user.nama,
         nip: res.user.nip || "",
@@ -1282,11 +1444,10 @@
         pin: pin
       };
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-      document.getElementById("loginPinInput").value = "";
+      document.getElementById("loginPin").value = "";
       enterAppView();
     } catch (err) {
-      errBox.textContent = err.message;
-      errBox.classList.remove("hidden");
+      showLoginAlert(err.message);
     } finally {
       btn.disabled = false;
       btn.textContent = "Masuk";
@@ -1296,12 +1457,12 @@
   function enterAppView() {
     if (!currentUser) return;
     document.getElementById("loginView").classList.add("hidden");
-    document.getElementById("appView").classList.remove("hidden");
+    document.getElementById("appTopbar").classList.remove("hidden");
+    document.getElementById("appMain").classList.remove("hidden");
 
-    document.getElementById("headerUserName").textContent = currentUser.nama;
-    document.getElementById("headerUserNip").textContent = currentUser.nip ? `NIP. ${currentUser.nip}` : "Guru Mata Pelajaran";
+    document.getElementById("lblUserName").textContent = currentUser.nama;
     document.getElementById("penyusunBadge").textContent =
-      `Penyusun: ${currentUser.nama}` + (currentUser.nip ? ` (${currentUser.nip})` : "");
+      `Penyusun: ${currentUser.nama}` + (currentUser.nip ? ` • NIP. ${currentUser.nip}` : "");
 
     const emailEl = document.getElementById("emailGuru");
     if (currentUser.email && !emailEl.value) {
@@ -1309,7 +1470,7 @@
     }
   }
 
-  function handleLogout() {
+  function logout() {
     if (!confirm("Keluar dari sesi saat ini?")) return;
     sessionStorage.removeItem(SESSION_KEY);
     currentUser = null;
@@ -1318,7 +1479,8 @@
     uploadedAttachments = [];
     renderFileList();
     document.getElementById("emailGuru").value = "";
-    document.getElementById("appView").classList.add("hidden");
+    document.getElementById("appTopbar").classList.add("hidden");
+    document.getElementById("appMain").classList.add("hidden");
     document.getElementById("loginView").classList.remove("hidden");
     goToStep(1);
   }
@@ -1331,7 +1493,7 @@
 
     for (const file of files) {
       if (currentBytes + file.size > maxTotalBytes) {
-        alert(`File "${file.name}" dilewati karena total ukuran melebihi 12 MB.`);
+        showDialog("Ukuran File Melebihi Batas", `File "${file.name}" dilewati karena total ukuran melebihi 12 MB.`, "⚠️");
         continue;
       }
       const base64 = await readFileAsBase64(file);
@@ -1369,7 +1531,7 @@
       chip.className = "file-chip";
       chip.innerHTML = `
         <span>${escapeHtml(f.fileName)} (${kb} KB)</span>
-        <button type="button" onclick="removeAttachment(${idx})">&times;</button>
+        <button type="button" onclick="removeAttachment(${idx})">✕</button>
       `;
       container.appendChild(chip);
     });
@@ -1418,22 +1580,22 @@
 
   // ==================== STEP 1 -> GENERATE DRAFT ====================
   async function handleGenerateDraft() {
-    if (!currentUser) return alert("Silakan login terlebih dahulu.");
+    if (!currentUser) return showDialog("Belum Login", "Silakan login terlebih dahulu.", "⚠️");
 
     const emailGuru = document.getElementById("emailGuru").value.trim();
     const mapel = document.getElementById("mapel").value.trim();
     const materiTeks = document.getElementById("materiTeks").value.trim();
 
-    if (!mapel) return alert("Mata Pelajaran wajib diisi.");
+    if (!mapel) return showDialog("Data Belum Lengkap", "Mata Pelajaran wajib diisi.", "⚠️");
     if (!materiTeks && uploadedAttachments.length === 0) {
-      return alert("Isi teks materi/TP atau upload minimal 1 file PDF/gambar materi.");
+      return showDialog("Materi Kosong", "Isi teks materi/TP atau upload minimal 1 file PDF/gambar materi.", "⚠️");
     }
 
     const m = parseInt(document.getElementById("persenMudah").value || 0, 10);
     const s = parseInt(document.getElementById("persenSedang").value || 0, 10);
     const u = parseInt(document.getElementById("persenSulit").value || 0, 10);
     if (m + s + u !== 100) {
-      return alert("Total persentase kesulitan (Mudah + Sedang + Sulit) harus tepat 100%.");
+      return showDialog("Persentase Tidak Valid", "Total persentase kesulitan (Mudah + Sedang + Sulit) harus tepat 100%.", "⚠️");
     }
 
     const jumlah = {
@@ -1445,7 +1607,7 @@
     };
     const total = jumlah.pg + jumlah.checkbox + jumlah.grid_pg + jumlah.grid_checkbox + jumlah.short_answer;
     if (total <= 0 || total > 50) {
-      return alert("Total jumlah soal harus antara 1 sampai 50 butir.");
+      return showDialog("Jumlah Soal Tidak Valid", "Total jumlah soal harus antara 1 sampai 50 butir.", "⚠️");
     }
 
     const payload = {
@@ -1494,7 +1656,7 @@
       renderEditor(currentWarnings);
       goToStep(2);
     } catch (err) {
-      alert("Terjadi kesalahan saat generate soal:\n" + err.message);
+      showDialog("Gagal Generate Soal", err.message, "❌");
     } finally {
       hideLoading();
     }
@@ -1524,10 +1686,10 @@
     const wBox = document.getElementById("warningBox");
     const wList = document.getElementById("warningList");
     if (warnings && warnings.length > 0) {
-      wBox.classList.remove("hidden");
+      wBox.classList.add("show");
       wList.innerHTML = warnings.map(w => `<li>${escapeHtml(w.pesan)}</li>`).join("");
     } else {
-      wBox.classList.add("hidden");
+      wBox.classList.remove("show");
       wList.innerHTML = "";
     }
 
@@ -1540,14 +1702,14 @@
       if (s.tipe === "pg" || s.tipe === "checkbox") {
         const isRadio = s.tipe === "pg";
         bodyHtml = `<div class="opt-list">
-          <p class="field-label" style="color:#475569;font-size:12px;">${isRadio ? "Opsi Pilihan Ganda (pilih 1 kunci benar — hanya kunci benar yang dicetak merah di Word):" : "Opsi Kotak Centang (centang semua kunci benar — hanya kunci benar yang dicetak merah di Word):"}</p>
+          <div class="helper" style="font-weight:700;margin-bottom:4px;">${isRadio ? "Opsi Pilihan Ganda (pilih 1 kunci benar — hanya kunci benar dicetak merah di Word):" : "Opsi Kotak Centang (centang semua kunci benar — hanya kunci benar dicetak merah di Word):"}</div>
           ${(s.opsi || []).map((opt, oIdx) => {
             const checked = (s.kunci_indeks || []).includes(oIdx);
             return `
               <div class="opt-row ${checked ? "is-key" : ""}">
                 <input type="${isRadio ? "radio" : "checkbox"}" name="kunci_${idx}" ${checked ? "checked" : ""}
                   onchange="toggleOptionKey(${idx}, ${oIdx}, ${isRadio})" />
-                <span style="font-size:12px;font-weight:700;width:20px;color:#64748b;">${isRadio ? (letters[oIdx] || oIdx + 1) + "." : "☐"}</span>
+                <span style="font-size:0.78rem;font-weight:700;width:20px;color:#6B7280;">${isRadio ? (letters[oIdx] || oIdx + 1) + "." : "☐"}</span>
                 <input type="text" value="${escapeHtml(opt)}" oninput="updateOptionText(${idx}, ${oIdx}, this.value)" class="ctrl ctrl-sm" style="flex:1;" />
               </div>`;
           }).join("")}
@@ -1557,9 +1719,9 @@
         const cols = s.kolom || [];
         const rows = s.baris || [];
         bodyHtml = `
-          <div class="table-wrap">
-            <p class="field-label" style="color:#475569;font-size:12px;">Tabel ${isRadio ? "Kisi Pilihan Ganda" : "Petak Kotak Centang"} (klik untuk mengubah kunci):</p>
-            <table class="grid-editor-table">
+          <div class="tbl-wrap">
+            <div class="helper" style="font-weight:700;margin-bottom:4px;">Tabel ${isRadio ? "Kisi Pilihan Ganda" : "Petak Kotak Centang"} (klik untuk mengubah kunci):</div>
+            <table class="grid-editor-tbl">
               <thead>
                 <tr>
                   <th style="text-align:left;width:48%;">Pernyataan / Baris</th>
@@ -1581,7 +1743,7 @@
                       const isAns = ansRow.includes(cIdx);
                       return `<td style="text-align:center;" class="${isAns ? "is-key-cell" : ""}">
                         <input type="${isRadio ? "radio" : "checkbox"}" name="grid_${idx}_r${rIdx}" ${isAns ? "checked" : ""}
-                          onchange="toggleGridKey(${idx}, ${rIdx}, ${cIdx}, ${isRadio})" style="width:16px;height:16px;accent-color:#dc2626;" />
+                          onchange="toggleGridKey(${idx}, ${rIdx}, ${cIdx}, ${isRadio})" style="width:16px;height:16px;accent-color:#DC2626;" />
                       </td>`;
                     }).join("")}
                   </tr>`;
@@ -1591,33 +1753,33 @@
           </div>`;
       } else if (s.tipe === "short_answer") {
         bodyHtml = `
-          <div>
-            <label class="field-label" style="color:#b91c1c;font-size:12px;">Kunci Jawaban Diterima (pisahkan dengan koma jika ada variasi ejaan):</label>
+          <div class="field" style="margin:0;">
+            <label style="color:#B91C1C;">Kunci Jawaban Diterima (pisahkan dengan koma jika ada variasi ejaan):</label>
             <input type="text" value="${escapeHtml((s.kunci_isian || []).join(", "))}"
               oninput="updateShortAnswerKeys(${idx}, this.value)"
-              class="ctrl ctrl-sm" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b;font-weight:700;" />
+              class="ctrl ctrl-sm" style="background:#FEF2F2;border-color:#FCA5A5;color:#991B1B;font-weight:700;" />
           </div>`;
       }
 
       card.innerHTML = `
-        <div class="soal-card-top">
-          <div class="badge-group">
+        <div class="soal-top">
+          <div class="flex-gap">
             <span class="badge badge-purple-dark">No. ${s.no}</span>
             <span class="badge badge-gray">${mapTipeLabelUi(s.tipe)}</span>
             <span class="badge badge-purple">${escapeHtml(s.level_kognitif)} • ${escapeHtml(s.kesulitan)}</span>
             ${s.butuh_media ? `<span class="badge badge-amber">Perlu Media Manual</span>` : ""}
           </div>
-          <div class="badge-group" style="font-size:12px;">
-            <label style="display:flex;align-items:center;gap:5px;">Skor:
+          <div class="flex-gap" style="font-size:0.78rem;">
+            <label style="display:flex;align-items:center;gap:5px;margin:0;">Skor:
               <input type="number" min="1" value="${s.skor || 1}" oninput="updateSoalField(${idx}, 'skor', parseInt(this.value||1,10))"
                 class="ctrl ctrl-sm ctrl-center" style="width:58px;" />
             </label>
-            <button type="button" onclick="deleteSoal(${idx})" class="btn-danger-sm">Hapus</button>
+            <button type="button" onclick="deleteSoal(${idx})" class="btn-danger-outline">Hapus</button>
           </div>
         </div>
 
-        <div>
-          <label class="field-label" style="color:#64748b;font-size:12px;">Rumusan Pertanyaan:</label>
+        <div class="field" style="margin:0;">
+          <label style="color:var(--muted);">Rumusan Pertanyaan:</label>
           <textarea rows="2" oninput="updateSoalField(${idx}, 'pertanyaan', this.value)" class="ctrl">${escapeHtml(s.pertanyaan)}</textarea>
         </div>
 
@@ -1627,19 +1789,19 @@
           <summary>Detail Kisi-Kisi Soal (Klik untuk lihat/edit)</summary>
           <div class="details-grid">
             <div>
-              <label class="field-label" style="font-size:11.5px;">Materi Inti:</label>
+              <label class="helper" style="display:block;font-weight:700;margin-bottom:3px;">Materi Inti:</label>
               <input type="text" value="${escapeHtml(s.materi || "")}" oninput="updateSoalField(${idx}, 'materi', this.value)" class="ctrl ctrl-sm" />
             </div>
             <div>
-              <label class="field-label" style="font-size:11.5px;">Tujuan Pembelajaran (TP):</label>
+              <label class="helper" style="display:block;font-weight:700;margin-bottom:3px;">Tujuan Pembelajaran (TP):</label>
               <input type="text" value="${escapeHtml(s.tp || "")}" oninput="updateSoalField(${idx}, 'tp', this.value)" class="ctrl ctrl-sm" />
             </div>
             <div class="col-span-2">
-              <label class="field-label" style="font-size:11.5px;">Indikator Soal:</label>
+              <label class="helper" style="display:block;font-weight:700;margin-bottom:3px;">Indikator Soal:</label>
               <input type="text" value="${escapeHtml(s.indikator || "")}" oninput="updateSoalField(${idx}, 'indikator', this.value)" class="ctrl ctrl-sm" />
             </div>
             <div class="col-span-2">
-              <label class="field-label" style="font-size:11.5px;">Alur Capaian Pembelajaran (CP):</label>
+              <label class="helper" style="display:block;font-weight:700;margin-bottom:3px;">Alur Capaian Pembelajaran (CP):</label>
               <input type="text" value="${escapeHtml(s.cp || "")}" oninput="updateSoalField(${idx}, 'cp', this.value)" class="ctrl ctrl-sm" />
             </div>
           </div>
@@ -1697,9 +1859,9 @@
 
   // ==================== STEP 2 -> EXPORT ALL ====================
   async function handleExportAll() {
-    if (!currentUser) return alert("Silakan login terlebih dahulu.");
+    if (!currentUser) return showDialog("Belum Login", "Silakan login terlebih dahulu.", "⚠️");
     if (!currentDraft || !currentDraft.soal || currentDraft.soal.length === 0) {
-      return alert("Tidak ada soal untuk diekspor.");
+      return showDialog("Soal Kosong", "Tidak ada soal untuk diekspor.", "⚠️");
     }
 
     const payload = {
@@ -1720,7 +1882,7 @@
       renderResult(res.result);
       goToStep(3);
     } catch (err) {
-      alert("Gagal ekspor:\n" + err.message);
+      showDialog("Gagal Ekspor", err.message, "❌");
     } finally {
       hideLoading();
     }
@@ -1738,34 +1900,38 @@
     const mBox = document.getElementById("mediaReminderBox");
     const mList = document.getElementById("mediaReminderList");
     if (result.mediaReminders && result.mediaReminders.length > 0) {
-      mBox.classList.remove("hidden");
+      mBox.classList.add("show");
       mList.innerHTML = result.mediaReminders
-        .map(r => `<li><b>Soal No. ${r.no}:</b> ${escapeHtml(r.catatan)}</li>`)
+        .map(r => `<li><strong>Soal No. ${r.no}:</strong> ${escapeHtml(r.catatan)}</li>`)
         .join("");
     } else {
-      mBox.classList.add("hidden");
+      mBox.classList.remove("show");
     }
 
     const sBox = document.getElementById("shareNotesBox");
     const sList = document.getElementById("shareNotesList");
     if (result.shareNotes && result.shareNotes.length > 0) {
-      sBox.classList.remove("hidden");
+      sBox.classList.add("show");
       sList.innerHTML = result.shareNotes.map(n => `<li>${escapeHtml(n)}</li>`).join("");
     } else {
-      sBox.classList.add("hidden");
+      sBox.classList.remove("show");
     }
 
     const docList = document.getElementById("docxLinksList");
     docList.innerHTML = (result.docxFiles || []).map(d => `
       <a href="${d.url}" target="_blank" class="docx-link-card">
-        <span class="docx-link-name">${escapeHtml(d.name)}</span>
+        <span class="docx-link-name">📄 ${escapeHtml(d.name)}</span>
         <span class="docx-link-open">Buka &rarr;</span>
       </a>
     `).join("");
   }
 
+  // ==================== UTILITIES ====================
   async function postToGas(payload) {
-    const response = await fetch(API_URL, {
+    const apiUrl = getApiUrl();
+    if (!apiUrl) throw new Error("URL Web App (/exec) belum dipasang.");
+
+    const response = await fetch(apiUrl, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
@@ -1798,14 +1964,25 @@
     goToStep(1);
   }
 
-  function showLoading(title, desc) {
-    document.getElementById("loadingTitle").textContent = title;
-    document.getElementById("loadingDesc").textContent = desc;
-    document.getElementById("loadingOverlay").classList.remove("hidden");
+  function showLoading(title, sub) {
+    document.getElementById("appLoadingTitle").textContent = title || "Memproses...";
+    document.getElementById("appLoadingSub").textContent = sub || "Mohon tunggu sebentar.";
+    document.getElementById("appLoading").classList.remove("hidden");
   }
 
   function hideLoading() {
-    document.getElementById("loadingOverlay").classList.add("hidden");
+    document.getElementById("appLoading").classList.add("hidden");
+  }
+
+  function showDialog(title, msg, icon) {
+    document.getElementById("appModalIcon").textContent = icon || "ℹ️";
+    document.getElementById("appModalTitle").textContent = title || "Informasi";
+    document.getElementById("appModalMsg").textContent = msg || "";
+    document.getElementById("appModal").classList.remove("hidden");
+  }
+
+  function closeDialog() {
+    document.getElementById("appModal").classList.add("hidden");
   }
 
   function mapTipeLabelUi(tipe) {
