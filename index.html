@@ -54,6 +54,7 @@
     .btn:active { transform: scale(0.99); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-sm { padding: 7px 13px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-xs { padding: 4px 10px; font-size: 0.74rem; border-radius: 7px; font-weight: 700; }
     .btn-primary {
       background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
       color: #FFFFFF;
@@ -84,6 +85,21 @@
       border-radius: 7px;
     }
     .btn-danger-outline:hover { background: #FEF2F2; }
+    .btn-icon-del {
+      border: 1px solid #FECACA;
+      background: #FFFFFF;
+      color: var(--danger);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-icon-del:hover { background: #FEF2F2; }
 
     .alert {
       display: none;
@@ -106,7 +122,7 @@
       font-size: 0.85rem;
     }
 
-    /* ==================== LOGIN VIEW (1CB-STYLE PURPLE BOTTOM SHEET) ==================== */
+    /* ==================== LOGIN & MAINTENANCE VIEW ==================== */
     .login-screen {
       min-height: 100vh;
       background: radial-gradient(circle at 20% 10%, #5B21B6 0%, var(--primary) 45%, #2B0D44 100%);
@@ -191,6 +207,31 @@
       font-weight: 800;
       color: var(--primary);
       margin-bottom: 18px;
+    }
+
+    .maint-icon-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #FEF3C7;
+      border: 2px solid #FDE68A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      margin: 4px auto 14px;
+    }
+
+    .maint-msg-box {
+      background: var(--tint);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      color: #374151;
+      text-align: center;
+      margin-bottom: 18px;
+      white-space: pre-wrap;
     }
 
     .field { margin-bottom: 15px; }
@@ -328,7 +369,7 @@
       color: #9CA3AF;
     }
 
-    /* ==================== TOPBAR (STYLE PERANGKAT AJAR) ==================== */
+    /* ==================== TOPBAR ==================== */
     .topbar {
       background: var(--primary);
       color: #FFFFFF;
@@ -670,6 +711,12 @@
     .grid-editor-tbl thead th { background: #F5F0FF; }
     .grid-editor-tbl td.is-key-cell { background: #FEF2F2; }
 
+    .grid-cell-flex {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
     .details-box {
       background: var(--tint);
       border: 1px solid var(--border);
@@ -713,7 +760,7 @@
     .docx-link-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .docx-link-open { color: var(--secondary); font-size: 0.76rem; font-weight: 700; flex-shrink: 0; }
 
-    /* Loading & Modal (Style Perangkat Ajar) */
+    /* Loading & Modal */
     .loading-overlay {
       position: fixed;
       inset: 0;
@@ -805,7 +852,41 @@
     </div>
   </div>
 
-  <!-- LOGIN VIEW (ADAPTASI LANGSUNG DARI PERANGKAT AJAR DIGITAL) -->
+  <!-- MAINTENANCE VIEW (MUNCUL SAAT STATUS_SISTEM = NONAKTIF DI TAB CONFIG) -->
+  <div id="maintenanceView" class="login-screen hidden">
+    <div class="login-card-shell">
+      <div class="login-hero">
+        <div class="login-logo-wrap">
+          <img id="maintLogo" class="login-logo" src="logo.png" alt="Logo Sekolah"
+               onerror="this.classList.add('hidden');document.getElementById('maintLogoFallback').classList.remove('hidden');" />
+          <span id="maintLogoFallback" class="login-logo-fallback hidden">S</span>
+        </div>
+        <div class="login-hero-text">
+          <h1>Generator Soal Digital</h1>
+          <div id="maintSchoolName" class="login-school">SMAN 1 Cabangbungin</div>
+        </div>
+      </div>
+
+      <div class="login-sheet">
+        <div class="login-sheet-bar"></div>
+        <div class="maint-icon-circle">🛠️</div>
+        <h2 class="login-sheet-title" style="margin-bottom:12px;">Sistem Dinonaktifkan Sementara</h2>
+
+        <div id="maintMessage" class="maint-msg-box">
+          Sistem sedang ditutup sementara oleh Admin Kurikulum untuk pemeliharaan. Silakan coba kembali beberapa saat lagi.
+        </div>
+
+        <button type="button" id="btnRecheckMaint" class="btn btn-primary login-submit-btn" onclick="checkMaintenanceStatus()">
+          🔄 Cek Ulang Status Sistem
+        </button>
+
+        <div class="login-help">Informasi lebih lanjut hubungi <strong>Admin Kurikulum</strong>.</div>
+        <div class="login-ver">v2.1.0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN VIEW -->
   <div id="loginView" class="login-screen">
     <div class="login-card-shell">
       <div class="login-hero">
@@ -858,7 +939,7 @@
         <button type="button" id="btnLogin" class="btn btn-primary login-submit-btn" onclick="doLogin()">Masuk</button>
 
         <div class="login-help">Kendala login atau lupa PIN? Hubungi <strong>Admin Kurikulum</strong>.</div>
-        <div class="login-ver">v2.0.2</div>
+        <div class="login-ver">v2.1.0</div>
       </div>
     </div>
   </div>
@@ -1264,7 +1345,37 @@
     });
   });
 
-  // ==================== INIT & LOGIN (PERANGKAT AJAR PATTERN) ====================
+  // ==================== MAINTENANCE VIEW ====================
+  function showMaintenanceView(message, schoolName, logoDataUri) {
+    document.getElementById("loginView").classList.add("hidden");
+    document.getElementById("appTopbar").classList.add("hidden");
+    document.getElementById("appMain").classList.add("hidden");
+    document.getElementById("maintenanceView").classList.remove("hidden");
+
+    if (schoolName) {
+      document.getElementById("maintSchoolName").textContent = schoolName;
+    }
+    if (logoDataUri) {
+      const mImg = document.getElementById("maintLogo");
+      mImg.src = logoDataUri;
+      mImg.classList.remove("hidden");
+      document.getElementById("maintLogoFallback").classList.add("hidden");
+    }
+    if (message) {
+      document.getElementById("maintMessage").textContent = message;
+    }
+  }
+
+  async function checkMaintenanceStatus() {
+    const btn = document.getElementById("btnRecheckMaint");
+    btn.disabled = true;
+    btn.textContent = "Memeriksa status...";
+    await initAppAndTeachers();
+    btn.disabled = false;
+    btn.textContent = "🔄 Cek Ulang Status Sistem";
+  }
+
+  // ==================== INIT & LOGIN ====================
   async function initAppAndTeachers() {
     const statusEl = document.getElementById("loginGuruStatus");
     const apiUrl = getApiUrl();
@@ -1276,37 +1387,58 @@
       return;
     }
 
-    // Pulihkan sesi login jika masih di tab yang sama
-    try {
-      const saved = sessionStorage.getItem(SESSION_KEY);
-      if (saved) {
-        currentUser = JSON.parse(saved);
-        enterAppView();
-      }
-    } catch (e) {}
-
     try {
       const res = await fetch(apiUrl);
       const data = await res.json();
+
+      // Jika sistem sedang dinonaktifkan dari Sheet Config
+      if (data.status === "maintenance") {
+        showMaintenanceView(data.message, data.schoolName, data.logoDataUri);
+        return;
+      }
+
       if (data.status === "ok") {
+        document.getElementById("maintenanceView").classList.add("hidden");
         teacherList = Array.isArray(data.teachers) ? data.teachers : [];
+
         if (data.schoolName) {
           document.getElementById("loginSchoolName").textContent = data.schoolName;
+          document.getElementById("maintSchoolName").textContent = data.schoolName;
           document.getElementById("hdrSekolah").textContent = "Generator Soal Digital — " + data.schoolName;
         }
         if (data.logoDataUri) {
           const lImg = document.getElementById("loginLogo");
           const tImg = document.getElementById("topbarLogo");
+          const mImg = document.getElementById("maintLogo");
           lImg.src = data.logoDataUri;
           lImg.classList.remove("hidden");
           document.getElementById("loginLogoFallback").classList.add("hidden");
           tImg.src = data.logoDataUri;
           tImg.classList.remove("hidden");
+          mImg.src = data.logoDataUri;
+          mImg.classList.remove("hidden");
+          document.getElementById("maintLogoFallback").classList.add("hidden");
         }
+
         statusEl.style.color = "";
         statusEl.textContent = teacherList.length > 0
           ? `${teacherList.length} guru terdaftar — ketik sebagian nama untuk cari cepat.`
           : "Belum ada data guru di tab Users_Guru Sheet Master.";
+
+        // Pulihkan sesi login hanya jika sistem berstatus AKTIF
+        let restored = false;
+        try {
+          const saved = sessionStorage.getItem(SESSION_KEY);
+          if (saved) {
+            currentUser = JSON.parse(saved);
+            enterAppView();
+            restored = true;
+          }
+        } catch (e) {}
+
+        if (!restored) {
+          document.getElementById("loginView").classList.remove("hidden");
+        }
       } else {
         throw new Error(data.message || "Gagal memuat data server.");
       }
@@ -1433,6 +1565,10 @@
 
     try {
       const res = await postToGas({ action: "login", nama: nama, pin: pin });
+      if (res.status === "maintenance") {
+        showMaintenanceView(res.message);
+        return;
+      }
       if (res.status !== "success" || !res.user) {
         throw new Error(res.message || "Nama guru atau PIN tidak sesuai.");
       }
@@ -1456,6 +1592,7 @@
 
   function enterAppView() {
     if (!currentUser) return;
+    document.getElementById("maintenanceView").classList.add("hidden");
     document.getElementById("loginView").classList.add("hidden");
     document.getElementById("appTopbar").classList.remove("hidden");
     document.getElementById("appMain").classList.remove("hidden");
@@ -1648,6 +1785,10 @@
 
     try {
       const res = await postToGas(payload);
+      if (res.status === "maintenance") {
+        showMaintenanceView(res.message);
+        return;
+      }
       if (res.status !== "success") {
         throw new Error(res.message || "Gagal membuat draf soal.");
       }
@@ -1662,15 +1803,13 @@
     }
   }
 
-  // ==================== STEP 2: RENDER EDITOR ====================
-  function renderEditor(warnings) {
-    const container = document.getElementById("editorContainer");
+  // ==================== STEP 2: RENDER & EDIT SOAL ====================
+  function updateEditorStats() {
     const soalList = (currentDraft && currentDraft.soal) || [];
-    container.innerHTML = "";
-
-    const letters = ["A", "B", "C", "D", "E"];
+    const letters = ["A", "B", "C", "D", "E", "F", "G"];
     const pgKeyDist = {};
     const diffDist = { Mudah: 0, Sedang: 0, Sulit: 0 };
+
     soalList.forEach(s => {
       if (diffDist[s.kesulitan] !== undefined) diffDist[s.kesulitan]++;
       if (s.tipe === "pg" && s.kunci_indeks && s.kunci_indeks.length) {
@@ -1678,10 +1817,20 @@
         pgKeyDist[k] = (pgKeyDist[k] || 0) + 1;
       }
     });
+
     const pgDistStr = Object.keys(pgKeyDist).sort().map(k => `${k}:${pgKeyDist[k]}`).join(" ");
     document.getElementById("editorStats").textContent =
       `Total: ${soalList.length} soal | Kesulitan: Mudah (${diffDist.Mudah}), Sedang (${diffDist.Sedang}), Sulit (${diffDist.Sulit})` +
       (pgDistStr ? ` | Sebaran Kunci PG: ${pgDistStr}` : "");
+  }
+
+  function renderEditor(warnings) {
+    const container = document.getElementById("editorContainer");
+    const soalList = (currentDraft && currentDraft.soal) || [];
+    container.innerHTML = "";
+    updateEditorStats();
+
+    const letters = ["A", "B", "C", "D", "E", "F", "G"];
 
     const wBox = document.getElementById("warningBox");
     const wList = document.getElementById("warningList");
@@ -1701,18 +1850,24 @@
 
       if (s.tipe === "pg" || s.tipe === "checkbox") {
         const isRadio = s.tipe === "pg";
+        const opsiArr = s.opsi || [];
         bodyHtml = `<div class="opt-list">
           <div class="helper" style="font-weight:700;margin-bottom:4px;">${isRadio ? "Opsi Pilihan Ganda (pilih 1 kunci benar — hanya kunci benar dicetak merah di Word):" : "Opsi Kotak Centang (centang semua kunci benar — hanya kunci benar dicetak merah di Word):"}</div>
-          ${(s.opsi || []).map((opt, oIdx) => {
+          ${opsiArr.map((opt, oIdx) => {
             const checked = (s.kunci_indeks || []).includes(oIdx);
             return `
               <div class="opt-row ${checked ? "is-key" : ""}">
                 <input type="${isRadio ? "radio" : "checkbox"}" name="kunci_${idx}" ${checked ? "checked" : ""}
                   onchange="toggleOptionKey(${idx}, ${oIdx}, ${isRadio})" />
                 <span style="font-size:0.78rem;font-weight:700;width:20px;color:#6B7280;">${isRadio ? (letters[oIdx] || oIdx + 1) + "." : "☐"}</span>
-                <input type="text" value="${escapeHtml(opt)}" oninput="updateOptionText(${idx}, ${oIdx}, this.value)" class="ctrl ctrl-sm" style="flex:1;" />
+                <input type="text" value="${escapeHtml(opt)}" placeholder="Tulis teks opsi..." oninput="updateOptionText(${idx}, ${oIdx}, this.value)" class="ctrl ctrl-sm" style="flex:1;" />
+                ${opsiArr.length > 2 ? `<button type="button" title="Hapus opsi ini" onclick="removeOption(${idx}, ${oIdx})" class="btn-icon-del">✕</button>` : ""}
               </div>`;
           }).join("")}
+          ${opsiArr.length < 7 ? `
+            <div style="margin-top:6px;">
+              <button type="button" onclick="addOption(${idx})" class="btn btn-secondary btn-xs">+ Tambah Opsi</button>
+            </div>` : ""}
         </div>`;
       } else if (s.tipe === "grid_pg" || s.tipe === "grid_checkbox") {
         const isRadio = s.tipe === "grid_pg";
@@ -1724,11 +1879,14 @@
             <table class="grid-editor-tbl">
               <thead>
                 <tr>
-                  <th style="text-align:left;width:48%;">Pernyataan / Baris</th>
+                  <th style="text-align:left;width:44%;">Pernyataan / Baris</th>
                   ${cols.map((c, cIdx) => `
                     <th>
-                      <input type="text" value="${escapeHtml(c)}" oninput="updateGridCol(${idx}, ${cIdx}, this.value)"
-                        class="ctrl ctrl-sm ctrl-center" style="font-weight:700;" />
+                      <div class="grid-cell-flex">
+                        <input type="text" value="${escapeHtml(c)}" placeholder="Kolom..." oninput="updateGridCol(${idx}, ${cIdx}, this.value)"
+                          class="ctrl ctrl-sm ctrl-center" style="font-weight:700;flex:1;min-width:65px;" />
+                        ${cols.length > 2 ? `<button type="button" title="Hapus kolom ini" onclick="removeGridCol(${idx}, ${cIdx})" class="btn-icon-del">✕</button>` : ""}
+                      </div>
                     </th>`).join("")}
                 </tr>
               </thead>
@@ -1737,7 +1895,10 @@
                   const ansRow = (s.kunci_grid && s.kunci_grid[rIdx]) || [];
                   return `<tr>
                     <td>
-                      <input type="text" value="${escapeHtml(r)}" oninput="updateGridRow(${idx}, ${rIdx}, this.value)" class="ctrl ctrl-sm" />
+                      <div class="grid-cell-flex">
+                        <input type="text" value="${escapeHtml(r)}" placeholder="Pernyataan baris..." oninput="updateGridRow(${idx}, ${rIdx}, this.value)" class="ctrl ctrl-sm" style="flex:1;" />
+                        ${rows.length > 2 ? `<button type="button" title="Hapus baris ini" onclick="removeGridRow(${idx}, ${rIdx})" class="btn-icon-del">✕</button>` : ""}
+                      </div>
                     </td>
                     ${cols.map((_, cIdx) => {
                       const isAns = ansRow.includes(cIdx);
@@ -1750,6 +1911,10 @@
                 }).join("")}
               </tbody>
             </table>
+            <div class="flex-gap" style="margin-top:8px;">
+              ${rows.length < 8 ? `<button type="button" onclick="addGridRow(${idx})" class="btn btn-secondary btn-xs">+ Tambah Baris</button>` : ""}
+              ${cols.length < 6 ? `<button type="button" onclick="addGridCol(${idx})" class="btn btn-secondary btn-xs">+ Tambah Kolom</button>` : ""}
+            </div>
           </div>`;
       } else if (s.tipe === "short_answer") {
         bodyHtml = `
@@ -1761,12 +1926,15 @@
           </div>`;
       }
 
+      const curCog = String(s.level_kognitif || "C2").trim();
+      const curDiff = String(s.kesulitan || "Sedang").trim();
+
       card.innerHTML = `
         <div class="soal-top">
           <div class="flex-gap">
             <span class="badge badge-purple-dark">No. ${s.no}</span>
             <span class="badge badge-gray">${mapTipeLabelUi(s.tipe)}</span>
-            <span class="badge badge-purple">${escapeHtml(s.level_kognitif)} • ${escapeHtml(s.kesulitan)}</span>
+            <span id="badgeMeta_${idx}" class="badge badge-purple">${escapeHtml(curCog)} • ${escapeHtml(curDiff)}</span>
             ${s.butuh_media ? `<span class="badge badge-amber">Perlu Media Manual</span>` : ""}
           </div>
           <div class="flex-gap" style="font-size:0.78rem;">
@@ -1788,6 +1956,18 @@
         <details class="details-box">
           <summary>Detail Kisi-Kisi Soal (Klik untuk lihat/edit)</summary>
           <div class="details-grid">
+            <div>
+              <label class="helper" style="display:block;font-weight:700;margin-bottom:3px;">Level Kognitif:</label>
+              <select onchange="updateSoalLevelOrDiff(${idx}, 'level_kognitif', this.value)" class="ctrl ctrl-sm">
+                ${["C1", "C2", "C3", "C4", "C5", "C6"].map(lv => `<option value="${lv}" ${curCog === lv ? "selected" : ""}>${lv}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="helper" style="display:block;font-weight:700;margin-bottom:3px;">Tingkat Kesulitan:</label>
+              <select onchange="updateSoalLevelOrDiff(${idx}, 'kesulitan', this.value)" class="ctrl ctrl-sm">
+                ${["Mudah", "Sedang", "Sulit"].map(df => `<option value="${df}" ${curDiff === df ? "selected" : ""}>${df}</option>`).join("")}
+              </select>
+            </div>
             <div>
               <label class="helper" style="display:block;font-weight:700;margin-bottom:3px;">Materi Inti:</label>
               <input type="text" value="${escapeHtml(s.materi || "")}" oninput="updateSoalField(${idx}, 'materi', this.value)" class="ctrl ctrl-sm" />
@@ -1815,9 +1995,20 @@
   function updateSoalField(idx, field, val) {
     if (currentDraft && currentDraft.soal[idx]) currentDraft.soal[idx][field] = val;
   }
+
+  function updateSoalLevelOrDiff(idx, field, val) {
+    if (!currentDraft || !currentDraft.soal[idx]) return;
+    currentDraft.soal[idx][field] = val;
+    const s = currentDraft.soal[idx];
+    const badge = document.getElementById("badgeMeta_" + idx);
+    if (badge) badge.textContent = `${s.level_kognitif || "C2"} • ${s.kesulitan || "Sedang"}`;
+    updateEditorStats();
+  }
+
   function updateOptionText(idx, oIdx, val) {
     currentDraft.soal[idx].opsi[oIdx] = val;
   }
+
   function toggleOptionKey(idx, oIdx, isRadio) {
     const s = currentDraft.soal[idx];
     if (isRadio) {
@@ -1829,12 +2020,34 @@
     }
     renderEditor(currentWarnings);
   }
+
+  function addOption(idx) {
+    const s = currentDraft.soal[idx];
+    if (!Array.isArray(s.opsi)) s.opsi = [];
+    if (s.opsi.length >= 7) return;
+    s.opsi.push("");
+    renderEditor(currentWarnings);
+  }
+
+  function removeOption(idx, oIdx) {
+    const s = currentDraft.soal[idx];
+    if (!Array.isArray(s.opsi) || s.opsi.length <= 2) return;
+    s.opsi.splice(oIdx, 1);
+    s.kunci_indeks = (s.kunci_indeks || [])
+      .filter(k => k !== oIdx)
+      .map(k => (k > oIdx ? k - 1 : k));
+    if (s.kunci_indeks.length === 0) s.kunci_indeks = [0];
+    renderEditor(currentWarnings);
+  }
+
   function updateGridRow(idx, rIdx, val) {
     currentDraft.soal[idx].baris[rIdx] = val;
   }
+
   function updateGridCol(idx, cIdx, val) {
     currentDraft.soal[idx].kolom[cIdx] = val;
   }
+
   function toggleGridKey(idx, rIdx, cIdx, isRadio) {
     const s = currentDraft.soal[idx];
     if (!Array.isArray(s.kunci_grid)) s.kunci_grid = [];
@@ -1847,9 +2060,53 @@
     }
     renderEditor(currentWarnings);
   }
+
+  function addGridRow(idx) {
+    const s = currentDraft.soal[idx];
+    if (!Array.isArray(s.baris)) s.baris = [];
+    if (!Array.isArray(s.kunci_grid)) s.kunci_grid = [];
+    if (s.baris.length >= 8) return;
+    s.baris.push("");
+    s.kunci_grid.push([0]);
+    renderEditor(currentWarnings);
+  }
+
+  function removeGridRow(idx, rIdx) {
+    const s = currentDraft.soal[idx];
+    if (!Array.isArray(s.baris) || s.baris.length <= 2) return;
+    s.baris.splice(rIdx, 1);
+    if (Array.isArray(s.kunci_grid)) s.kunci_grid.splice(rIdx, 1);
+    renderEditor(currentWarnings);
+  }
+
+  function addGridCol(idx) {
+    const s = currentDraft.soal[idx];
+    if (!Array.isArray(s.kolom)) s.kolom = [];
+    if (s.kolom.length >= 6) return;
+    s.kolom.push("");
+    renderEditor(currentWarnings);
+  }
+
+  function removeGridCol(idx, cIdx) {
+    const s = currentDraft.soal[idx];
+    if (!Array.isArray(s.kolom) || s.kolom.length <= 2) return;
+    s.kolom.splice(cIdx, 1);
+    if (Array.isArray(s.kunci_grid)) {
+      s.kunci_grid = s.kunci_grid.map(rowAns => {
+        let updated = (Array.isArray(rowAns) ? rowAns : [])
+          .filter(k => k !== cIdx)
+          .map(k => (k > cIdx ? k - 1 : k));
+        if (updated.length === 0) updated = [0];
+        return updated;
+      });
+    }
+    renderEditor(currentWarnings);
+  }
+
   function updateShortAnswerKeys(idx, val) {
     currentDraft.soal[idx].kunci_isian = val.split(",").map(x => x.trim()).filter(Boolean);
   }
+
   function deleteSoal(idx) {
     if (!confirm("Hapus butir soal ini?")) return;
     currentDraft.soal.splice(idx, 1);
@@ -1864,6 +2121,26 @@
       return showDialog("Soal Kosong", "Tidak ada soal untuk diekspor.", "⚠️");
     }
 
+    // Validasi ringan agar tidak ada opsi/baris/kolom atau kunci kosong sebelum diekspor
+    for (const s of currentDraft.soal) {
+      if (!String(s.pertanyaan || "").trim()) {
+        return showDialog("Pertanyaan Kosong", `Rumusan pertanyaan pada Soal No. ${s.no} masih kosong.`, "⚠️");
+      }
+      if (s.tipe === "pg" || s.tipe === "checkbox") {
+        if ((s.opsi || []).some(o => !String(o || "").trim())) {
+          return showDialog("Opsi Masih Kosong", `Soal No. ${s.no} memiliki teks opsi yang masih kosong. Harap isi atau hapus opsi kosong tersebut.`, "⚠️");
+        }
+        if (!Array.isArray(s.kunci_indeks) || s.kunci_indeks.length === 0) {
+          return showDialog("Kunci Belum Dipilih", `Soal No. ${s.no} belum memiliki kunci jawaban terpilih.`, "⚠️");
+        }
+      }
+      if (s.tipe === "grid_pg" || s.tipe === "grid_checkbox") {
+        if ((s.baris || []).some(b => !String(b || "").trim()) || (s.kolom || []).some(c => !String(c || "").trim())) {
+          return showDialog("Baris / Kolom Kosong", `Soal No. ${s.no} memiliki teks baris atau kolom yang masih kosong. Harap lengkapi atau hapus terlebih dahulu.`, "⚠️");
+        }
+      }
+    }
+
     const payload = {
       action: "export_all",
       auth: { nama: currentUser.nama, pin: currentUser.pin },
@@ -1876,6 +2153,10 @@
 
     try {
       const res = await postToGas(payload);
+      if (res.status === "maintenance") {
+        showMaintenanceView(res.message);
+        return;
+      }
       if (res.status !== "success") {
         throw new Error(res.message || "Gagal mengekspor dokumen.");
       }
