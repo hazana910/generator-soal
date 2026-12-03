@@ -3,15 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generator Soal GForm, Kisi-Kisi, Kartu Soal & Analisis Kualitatif</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Generator Soal Digital — SMAN 1 Cabangbungin</title>
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
   <style>
-    .step-active { background-color: #1e3a8a; color: #ffffff; }
+    .login-bg {
+      background: radial-gradient(circle at top left, #4c1d95 0%, #3b0764 55%, #2e1065 100%);
+    }
+    .step-active { background-color: #4c1d95; color: #ffffff; }
     .step-done { background-color: #059669; color: #ffffff; }
     .step-idle { background-color: #e5e7eb; color: #4b5563; }
     .loader {
       border: 4px solid #e5e7eb;
-      border-top: 4px solid #1e3a8a;
+      border-top: 4px solid #4c1d95;
       border-radius: 50%;
       width: 44px;
       height: 44px;
@@ -22,376 +25,475 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
-  <!-- Header -->
-  <header class="bg-blue-950 text-white shadow-md">
-    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-      <div>
-        <h1 class="text-lg sm:text-xl font-bold tracking-tight">Generator Perangkat Soal Otomatis</h1>
-        <p class="text-xs text-blue-200">Google Form (Full Kunci & Poin) • Naskah Word • Kisi-Kisi • Kartu Soal • Analisis Kualitatif</p>
+  <!-- ==================== HALAMAN LOGIN ==================== -->
+  <div id="loginView" class="login-bg min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl shadow-2xl overflow-hidden bg-white">
+      <!-- Banner Atas Ungu Gelap -->
+      <div class="bg-[#381363] px-6 py-6 flex items-center gap-4 text-white">
+        <div id="loginLogoWrap" class="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center shrink-0 overflow-hidden">
+          <img id="loginLogoImg" src="" alt="Logo Sekolah" class="hidden w-14 h-14 object-contain" />
+          <span id="loginLogoFallback" class="text-2xl font-extrabold text-amber-300">S</span>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight leading-tight">Generator Soal Digital</h1>
+          <p id="loginSchoolName" class="text-sm text-purple-200 mt-0.5">SMAN 1 Cabangbungin</p>
+        </div>
       </div>
-      <div id="serverStatus" class="text-xs px-3 py-1 rounded-full bg-blue-900 text-blue-200 self-start sm:self-center">
-        Memeriksa koneksi server...
-      </div>
-    </div>
-  </header>
 
-  <!-- Stepper -->
-  <div class="max-w-5xl mx-auto px-4 mt-5">
-    <div class="flex items-center justify-between bg-white rounded-xl shadow-sm p-3 text-xs sm:text-sm font-medium">
-      <div class="flex items-center gap-2">
-        <span id="badgeStep1" class="step-active w-6 h-6 rounded-full flex items-center justify-center font-bold">1</span>
-        <span>Input Materi & Aturan</span>
-      </div>
-      <div class="flex-1 h-0.5 bg-slate-200 mx-2 sm:mx-4"></div>
-      <div class="flex items-center gap-2">
-        <span id="badgeStep2" class="step-idle w-6 h-6 rounded-full flex items-center justify-center font-bold">2</span>
-        <span>Review & Editor Soal</span>
-      </div>
-      <div class="flex-1 h-0.5 bg-slate-200 mx-2 sm:mx-4"></div>
-      <div class="flex items-center gap-2">
-        <span id="badgeStep3" class="step-idle w-6 h-6 rounded-full flex items-center justify-center font-bold">3</span>
-        <span>Hasil GForm & Word</span>
+      <!-- Form Masuk Sistem -->
+      <div class="px-7 py-7">
+        <h2 class="text-center text-lg font-extrabold text-[#381363] mb-6">Masuk Sistem</h2>
+
+        <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+          <!-- Input Cari Nama Guru -->
+          <div class="relative">
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Guru</label>
+            <div class="relative flex items-center">
+              <span class="absolute left-3.5 text-slate-400 pointer-events-none">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+                </svg>
+              </span>
+              <input id="loginNamaInput" type="text" autocomplete="off"
+                placeholder="Ketik atau pilih nama guru..."
+                onfocus="openTeacherDropdown()"
+                oninput="filterTeacherDropdown(this.value)"
+                class="w-full border border-slate-300 rounded-xl pl-10 pr-10 py-2.5 text-sm focus:ring-2 focus:ring-purple-600 focus:border-purple-600 outline-none bg-slate-50/50" />
+              <button type="button" id="btnClearNama" onclick="clearTeacherInput()"
+                class="hidden absolute right-3 w-6 h-6 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold">
+                &times;
+              </button>
+            </div>
+
+            <!-- Dropdown Autocomplete Guru -->
+            <div id="teacherDropdown"
+              class="hidden absolute z-30 left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg divide-y divide-slate-100 text-sm">
+            </div>
+
+            <p id="teacherCountHint" class="text-[11px] text-slate-500 mt-1.5">Memuat daftar guru terdaftar...</p>
+          </div>
+
+          <!-- Input PIN Akses -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">PIN Akses</label>
+            <div class="relative flex items-center">
+              <input id="loginPinInput" type="password" inputmode="numeric" autocomplete="current-password"
+                placeholder="Masukkan PIN"
+                class="w-full border border-slate-300 rounded-xl pl-4 pr-11 py-2.5 text-sm focus:ring-2 focus:ring-purple-600 focus:border-purple-600 outline-none bg-slate-50/50" />
+              <button type="button" onclick="togglePinVisibility()" title="Tampilkan/Sembunyikan PIN"
+                class="absolute right-3 text-slate-500 hover:text-purple-700 p-1">
+                <svg id="eyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pesan Error Login -->
+          <div id="loginErrorBox" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+
+          <!-- Tombol Masuk -->
+          <button id="btnLoginSubmit" type="submit"
+            class="w-full mt-2 bg-gradient-to-r from-[#4c1d95] to-[#6d28d9] hover:from-[#3b0764] hover:to-[#5b21b6] text-white font-bold py-3 rounded-full shadow-md transition text-sm">
+            Masuk
+          </button>
+        </form>
+
+        <div class="mt-6 text-center space-y-2">
+          <p class="text-xs text-slate-500">
+            Kendala login atau lupa PIN? Hubungi <strong class="text-slate-700">Admin Kurikulum</strong>.
+          </p>
+          <p class="text-[11px] text-slate-400">v2.0.0</p>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Main Content -->
-  <main class="max-w-5xl mx-auto px-4 py-5 pb-16">
+  <!-- ==================== HALAMAN UTAMA APLIKASI (SETELAH LOGIN) ==================== -->
+  <div id="appView" class="hidden">
 
-    <!-- ==================== STEP 1: FORM INPUT ==================== -->
-    <section id="step1Section" class="space-y-5">
+    <!-- Header -->
+    <header class="bg-[#381363] text-white shadow-md">
+      <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <img id="headerLogoImg" src="" alt="" class="hidden w-10 h-10 object-contain shrink-0" />
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">Generator Soal Digital</h1>
+            <p class="text-[11px] text-purple-200">Google Form • Naskah Word • Kisi-Kisi • Kartu Soal • Lembar Telaah MGMP</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 self-start sm:self-center">
+          <div class="text-right leading-tight">
+            <div id="headerUserName" class="text-xs font-bold text-white"></div>
+            <div id="headerUserNip" class="text-[10px] text-purple-200"></div>
+          </div>
+          <button onclick="handleLogout()"
+            class="text-xs px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold border border-white/20 transition">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
 
-      <!-- Card 1: Identitas Guru & Ujian -->
-      <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-200">
-        <h2 class="text-base font-bold text-blue-950 mb-4 border-b pb-2">1. Identitas Penyusun & Ujian</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-          <div>
-            <label class="block font-semibold mb-1">Email Google Guru (untuk Akses Editor) <span class="text-red-600">*</span></label>
-            <input id="emailGuru" type="email" placeholder="contoh: nama.guru@gmail.com atau @belajar.id"
-              class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none" />
-            <p class="text-xs text-slate-500 mt-1">GForm & 4 file Word akan otomatis dibagikan ke email ini sebagai Editor.</p>
+    <!-- Stepper -->
+    <div class="max-w-5xl mx-auto px-4 mt-5">
+      <div class="flex items-center justify-between bg-white rounded-xl shadow-sm p-3 text-xs sm:text-sm font-medium">
+        <div class="flex items-center gap-2">
+          <span id="badgeStep1" class="step-active w-6 h-6 rounded-full flex items-center justify-center font-bold">1</span>
+          <span>Input Materi & Aturan</span>
+        </div>
+        <div class="flex-1 h-0.5 bg-slate-200 mx-2 sm:mx-4"></div>
+        <div class="flex items-center gap-2">
+          <span id="badgeStep2" class="step-idle w-6 h-6 rounded-full flex items-center justify-center font-bold">2</span>
+          <span>Review & Editor Soal</span>
+        </div>
+        <div class="flex-1 h-0.5 bg-slate-200 mx-2 sm:mx-4"></div>
+        <div class="flex items-center gap-2">
+          <span id="badgeStep3" class="step-idle w-6 h-6 rounded-full flex items-center justify-center font-bold">3</span>
+          <span>Hasil GForm & Word</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-4 py-5 pb-16">
+
+      <!-- ==================== STEP 1: FORM INPUT ==================== -->
+      <section id="step1Section" class="space-y-5">
+
+        <!-- Card 1: Identitas Ujian (Nama & NIP otomatis dari Login) -->
+        <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4 border-b pb-2">
+            <h2 class="text-base font-bold text-[#381363]">1. Identitas Ujian</h2>
+            <span id="penyusunBadge" class="text-xs px-3 py-1 rounded-full bg-purple-50 text-purple-900 border border-purple-200 font-semibold"></span>
           </div>
-          <div>
-            <label class="block font-semibold mb-1">Nama Lengkap Guru (dengan gelar) <span class="text-red-600">*</span></label>
-            <input id="namaGuru" type="text" placeholder="Contoh: Drs. Ahmad Fauzi, M.Pd."
-              class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none" />
-          </div>
-          <div>
-            <label class="block font-semibold mb-1">NIP Guru (opsional)</label>
-            <input id="nipGuru" type="text" placeholder="Kosongkan jika tidak ada"
-              class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none" />
-          </div>
-          <div>
-            <label class="block font-semibold mb-1">Mata Pelajaran <span class="text-red-600">*</span></label>
-            <input id="mapel" type="text" placeholder="Contoh: Pendidikan Agama Islam / Fisika / TIK"
-              class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
             <div>
-              <label class="block font-semibold mb-1">Kelas <span class="text-red-600">*</span></label>
-              <select id="kelas" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
-                <option value="X">Kelas X</option>
-                <option value="XI">Kelas XI</option>
-                <option value="XII">Kelas XII</option>
-              </select>
+              <label class="block font-semibold mb-1">Mata Pelajaran <span class="text-red-600">*</span></label>
+              <input id="mapel" type="text" placeholder="Contoh: Pendidikan Agama dan Budi Pekerti"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 outline-none" />
             </div>
             <div>
-              <label class="block font-semibold mb-1">Fase</label>
-              <select id="fase" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
-                <option value="Fase E">Fase E</option>
-                <option value="Fase F">Fase F</option>
-              </select>
+              <label class="block font-semibold mb-1">Email Google Guru (Opsional)</label>
+              <input id="emailGuru" type="email" placeholder="Kosongkan jika tidak perlu kirim email / auto-share"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 outline-none" />
+              <p class="text-[11px] text-slate-500 mt-1">Jika diisi, GForm & 4 file Word otomatis dibagikan sebagai Editor dan link dikirim via email.</p>
             </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold mb-1">Bentuk Kegiatan</label>
-              <input id="bentukKegiatan" type="text" value="PSAS" placeholder="PSAS / PTS / Sumatif"
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold mb-1">Kelas <span class="text-red-600">*</span></label>
+                <select id="kelas" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                  <option value="X">Kelas X</option>
+                  <option value="XI">Kelas XI</option>
+                  <option value="XII">Kelas XII</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Fase</label>
+                <select id="fase" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                  <option value="Fase E">Fase E</option>
+                  <option value="Fase F">Fase F</option>
+                </select>
+              </div>
             </div>
-            <div>
-              <label class="block font-semibold mb-1">Alokasi Waktu</label>
-              <input id="alokasiWaktu" type="text" value="90 menit"
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none" />
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold mb-1">Bentuk Kegiatan</label>
+                <input id="bentukKegiatan" type="text" value="PENILAIAN TENGAH SEMESTER" placeholder="PTS / PSAS / Ulangan Harian"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 outline-none" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Alokasi Waktu</label>
+                <input id="alokasiWaktu" type="text" value="90 menit"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 outline-none" />
+              </div>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block font-semibold mb-1">Judul Materi Inti (Opsional — tampil di Bagian 1 GForm)</label>
+              <input id="materiInti" type="text" placeholder="Kosongkan agar otomatis diambil dari materi soal (contoh: Sabar dalam menghadapi musibah dan ujian)"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 outline-none" />
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Card 2: Materi Acuan (Teks + Upload PDF/Gambar) -->
-      <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-200">
-        <h2 class="text-base font-bold text-blue-950 mb-4 border-b pb-2">2. Materi Acuan Soal (Teks dan/atau Upload PDF & Gambar)</h2>
-        <div class="space-y-4 text-sm">
-          <div>
-            <label class="block font-semibold mb-1">Upload File Materi (PDF / Foto Halaman Buku — Opsional jika teks diisi)</label>
-            <input id="fileInput" type="file" multiple accept=".pdf,image/png,image/jpeg,image/webp"
-              class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-800 hover:file:bg-blue-100 cursor-pointer border border-dashed border-slate-300 rounded-lg p-3" />
-            <p class="text-xs text-slate-500 mt-1">Bisa upload beberapa gambar atau PDF (maksimal total 12 MB agar proses cepat & stabil).</p>
-            <div id="fileList" class="mt-2 flex flex-wrap gap-2"></div>
+        <!-- Card 2: Materi Acuan -->
+        <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-200">
+          <h2 class="text-base font-bold text-[#381363] mb-4 border-b pb-2">2. Materi Acuan Soal (Teks dan/atau Upload PDF & Gambar)</h2>
+          <div class="space-y-4 text-sm">
+            <div>
+              <label class="block font-semibold mb-1">Upload File Materi (PDF / Foto Halaman Buku — Opsional jika teks diisi)</label>
+              <input id="fileInput" type="file" multiple accept=".pdf,image/png,image/jpeg,image/webp"
+                class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-800 hover:file:bg-purple-100 cursor-pointer border border-dashed border-slate-300 rounded-lg p-3" />
+              <p class="text-xs text-slate-500 mt-1">Bisa upload beberapa gambar atau PDF (maksimal total 12 MB agar proses cepat & stabil).</p>
+              <div id="fileList" class="mt-2 flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <label class="block font-semibold mb-1">Teks Materi / CP / TP / Catatan Khusus (Opsional jika upload file)</label>
+              <textarea id="materiTeks" rows="5"
+                placeholder="Tempelkan ringkasan materi, CP/TP, ayat/dalil, atau instruksi khusus cakupan bab yang akan diujikan..."
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 outline-none"></textarea>
+            </div>
+
+            <label class="flex items-start gap-2.5 p-3 rounded-lg bg-amber-50 border border-amber-200 cursor-pointer">
+              <input id="allowMediaPlaceholder" type="checkbox" class="mt-0.5 w-4 h-4 accent-amber-600" />
+              <span class="text-xs sm:text-sm text-amber-900">
+                <b>Izinkan soal dengan penanda gambar/simbol manual</b> (misal untuk ayat tajwid bergaris bawah, grafik, atau rumus kompleks yang akan Anda tempel sendiri nanti di GForm/Word). Jika <b>tidak dicentang</b>, sistem memaksa semua soal 100% mandiri berbasis teks tanpa merujuk gambar.
+              </span>
+            </label>
           </div>
-
-          <div>
-            <label class="block font-semibold mb-1">Teks Materi / CP / TP / Catatan Khusus (Opsional jika upload file)</label>
-            <textarea id="materiTeks" rows="5"
-              placeholder="Tempelkan ringkasan materi, CP/TP, ayat/dalil, atau instruksi khusus cakupan bab yang akan diujikan..."
-              class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
-          </div>
-
-          <label class="flex items-start gap-2.5 p-3 rounded-lg bg-amber-50 border border-amber-200 cursor-pointer">
-            <input id="allowMediaPlaceholder" type="checkbox" class="mt-0.5 w-4 h-4 accent-amber-600" />
-            <span class="text-xs sm:text-sm text-amber-900">
-              <b>Izinkan soal dengan penanda gambar/simbol manual</b> (misal untuk ayat tajwid bergaris bawah, grafik, atau rumus kompleks yang akan Anda tempel sendiri nanti di GForm/Word). Jika <b>tidak dicentang</b>, sistem memaksa semua soal 100% mandiri berbasis teks tanpa merujuk gambar.
-            </span>
-          </label>
         </div>
-      </div>
 
-      <!-- Card 3: Persentase Kesulitan & Komposisi Tipe Soal -->
-      <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-200">
-        <h2 class="text-base font-bold text-blue-950 mb-4 border-b pb-2">3. Tingkat Kesulitan & Komposisi Tipe Soal</h2>
+        <!-- Card 3: Persentase Kesulitan & Komposisi Tipe Soal -->
+        <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-200">
+          <h2 class="text-base font-bold text-[#381363] mb-4 border-b pb-2">3. Tingkat Kesulitan & Komposisi Tipe Soal</h2>
 
-        <!-- Persentase Kesulitan -->
-        <div class="mb-5 p-4 bg-slate-50 rounded-lg border border-slate-200">
+          <div class="mb-5 p-4 bg-slate-50 rounded-lg border border-slate-200">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-slate-700">Persentase Tingkat Kesulitan (Wajib Total 100%)</span>
+              <span id="totalPersenBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Total: 100%</span>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-sm">
+              <div>
+                <label class="block text-xs font-semibold text-emerald-700 mb-1">Mudah (C1–C2) %</label>
+                <input id="persenMudah" type="number" min="0" max="100" value="30" oninput="updateSummaryCounts()"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-amber-700 mb-1">Sedang (C3) %</label>
+                <input id="persenSedang" type="number" min="0" max="100" value="50" oninput="updateSummaryCounts()"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-red-700 mb-1">Sulit / HOTS (C4–C5) %</label>
+                <input id="persenSulit" type="number" min="0" max="100" value="20" oninput="updateSummaryCounts()"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+              </div>
+            </div>
+          </div>
+
           <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-bold text-slate-700">Persentase Tingkat Kesulitan (Wajib Total 100%)</span>
-            <span id="totalPersenBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Total: 100%</span>
+            <span class="text-sm font-bold text-slate-700">Jumlah & Bobot Skor per Tipe Soal GForm</span>
+            <span id="totalSoalBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900">Total: 10 Soal</span>
           </div>
-          <div class="grid grid-cols-3 gap-3 text-sm">
-            <div>
-              <label class="block text-xs font-semibold text-emerald-700 mb-1">Mudah (C1–C2) %</label>
-              <input id="persenMudah" type="number" min="0" max="100" value="30" oninput="updateSummaryCounts()"
-                class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
+                <tr>
+                  <th class="text-left p-2.5 border-b">Tipe Soal Google Form</th>
+                  <th class="text-center p-2.5 border-b w-28">Jumlah Soal</th>
+                  <th class="text-center p-2.5 border-b w-32">Skor / Butir</th>
+                  <th class="text-left p-2.5 border-b">Pengaturan Khusus</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="p-2.5 font-medium">Pilihan Ganda</td>
+                  <td class="p-2.5"><input id="jmlPg" type="number" min="0" max="50" value="5" oninput="updateSummaryCounts()" class="w-full text-center border rounded px-2 py-1" /></td>
+                  <td class="p-2.5"><input id="skorPg" type="number" min="1" value="2" class="w-full text-center border rounded px-2 py-1" /></td>
+                  <td class="p-2.5">
+                    <select id="opsiPg" class="border rounded px-2 py-1 text-xs bg-white">
+                      <option value="5" selected>5 Opsi (A–E)</option>
+                      <option value="4">4 Opsi (A–D)</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-medium">Kotak Centang <span class="text-xs text-slate-500 block">Banyak jawaban benar</span></td>
+                  <td class="p-2.5"><input id="jmlCheckbox" type="number" min="0" max="50" value="2" oninput="updateSummaryCounts()" class="w-full text-center border rounded px-2 py-1" /></td>
+                  <td class="p-2.5"><input id="skorCheckbox" type="number" min="1" value="3" class="w-full text-center border rounded px-2 py-1" /></td>
+                  <td class="p-2.5 text-xs text-slate-500">Jumlah opsi (4–6) & jumlah kunci benar (2–4) otomatis bervariasi.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-medium">Kisi Pilihan Ganda <span class="text-xs text-slate-500 block">1 jawaban per baris</span></td>
+                  <td class="p-2.5"><input id="jmlGridPg" type="number" min="0" max="50" value="1" oninput="updateSummaryCounts()" class="w-full text-center border rounded px-2 py-1" /></td>
+                  <td class="p-2.5"><input id="skorGridPg" type="number" min="1" value="1" class="w-full text-center border rounded px-2 py-1" /> <span class="text-[10px] text-slate-400 block text-center">per baris</span></td>
+                  <td class="p-2.5 text-xs text-slate-500">Jumlah baris & kolom otomatis bervariasi antar nomor.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-medium">Petak Kotak Centang <span class="text-xs text-slate-500 block">Multi jawaban per baris</span></td>
+                  <td class="p-2.5"><input id="jmlGridCheckbox" type="number" min="0" max="50" value="1" oninput="updateSummaryCounts()" class="w-full text-center border rounded px-2 py-1" /></td>
+                  <td class="p-2.5"><input id="skorGridCheckbox" type="number" min="1" value="2" class="w-full text-center border rounded px-2 py-1" /> <span class="text-[10px] text-slate-400 block text-center">per baris</span></td>
+                  <td class="p-2.5 text-xs text-slate-500">Baris & kolom bervariasi, jawaban benar beragam per baris.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-medium">Isian Singkat <span class="text-xs text-slate-500 block">Jawaban objektif 1–3 kata</span></td>
+                  <td class="p-2.5"><input id="jmlShort" type="number" min="0" max="50" value="1" oninput="updateSummaryCounts()" class="w-full text-center border rounded px-2 py-1" /></td>
+                  <td class="p-2.5"><input id="skorShort" type="number" min="1" value="3" class="w-full text-center border rounded px-2 py-1" /></td>
+                  <td class="p-2.5 text-xs text-slate-500">Dilengkapi variasi kunci jawaban otomatis di GForm.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Card 4: Struktur Bagian & Aturan GForm -->
+        <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-200">
+          <h2 class="text-base font-bold text-[#381363] mb-4 border-b pb-2">4. Struktur Bagian & Aturan Google Form (Opsional)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+
+            <div class="p-3 rounded-lg border border-purple-200 bg-purple-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:col-span-2">
+              <div>
+                <span class="font-bold text-[#381363] block">Pembagian Bagian (Section) Soal di Google Form:</span>
+                <span class="text-xs text-purple-900">Pilih apakah tiap jenis soal dibuatkan bagian tersendiri atau digabung jadi satu.</span>
+              </div>
+              <select id="optSectionMode" class="border border-purple-300 rounded-lg px-3 py-1.5 text-xs font-semibold bg-white text-[#381363]">
+                <option value="split" selected>Pisah per Tipe Soal (1 Tipe = 1 Bagian)</option>
+                <option value="merge">Gabung Semua Tipe dalam 1 Bagian</option>
+              </select>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-amber-700 mb-1">Sedang (C3) %</label>
-              <input id="persenSedang" type="number" min="0" max="100" value="50" oninput="updateSummaryCounts()"
-                class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+
+            <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input id="optIdentity" type="checkbox" checked class="w-4 h-4 accent-purple-800" />
+              <span>Sertakan Biodata (Nama & Kelas) di Bagian 1</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input id="optRequiredAll" type="checkbox" checked class="w-4 h-4 accent-purple-800" />
+              <span>Wajib dijawab untuk semua soal (Required)</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input id="optRequiredPerRow" type="checkbox" checked class="w-4 h-4 accent-purple-800" />
+              <span>Perlu satu jawaban di setiap baris (Kisi/Petak)</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input id="optLimitOnePerCol" type="checkbox" class="w-4 h-4 accent-purple-800" />
+              <span>Batasi 1 jawaban per kolom (Kisi/Petak — tipe menjodohkan)</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input id="optShuffleOptions" type="checkbox" class="w-4 h-4 accent-purple-800" />
+              <span>Acak urutan opsi jawaban (PG & Kotak Centang)</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input id="optShuffleGridRows" type="checkbox" class="w-4 h-4 accent-purple-800" />
+              <span>Acak urutan baris (Kisi PG & Petak Kotak Centang)</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input id="optShuffleQuestions" type="checkbox" class="w-4 h-4 accent-purple-800" />
+              <span>Acak urutan soal di dalam setiap bagian GForm</span>
+            </label>
+            <div class="p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold">Validasi Kotak Centang:</span>
+              <select id="optCheckboxVal" class="border rounded px-2 py-1 text-xs bg-white">
+                <option value="none">Tidak ada (Bebas)</option>
+                <option value="exact">Pilih tepat sejumlah kunci</option>
+                <option value="max">Pilih maksimal sejumlah kunci</option>
+              </select>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-red-700 mb-1">Sulit / HOTS (C4–C5) %</label>
-              <input id="persenSulit" type="number" min="0" max="100" value="20" oninput="updateSummaryCounts()"
-                class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+            <div class="p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2 sm:col-span-2">
+              <span class="text-xs font-semibold">Validasi Isian Singkat:</span>
+              <select id="optShortVal" class="border rounded px-2 py-1 text-xs bg-white">
+                <option value="none">Tidak ada (Bebas)</option>
+                <option value="max_length_50">Batas panjang maksimal 50 karakter</option>
+              </select>
             </div>
           </div>
         </div>
 
-        <!-- Jumlah per Tipe Soal -->
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-sm font-bold text-slate-700">Jumlah & Bobot Skor per Tipe Soal GForm</span>
-          <span id="totalSoalBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900">Total: 10 Soal</span>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm border border-slate-200 rounded-lg overflow-hidden">
-            <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
-              <tr>
-                <th class="text-left p-2.5 border-b">Tipe Soal Google Form</th>
-                <th class="text-center p-2.5 border-b w-28">Jumlah Soal</th>
-                <th class="text-center p-2.5 border-b w-32">Skor / Butir</th>
-                <th class="text-left p-2.5 border-b">Pengaturan Khusus</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200">
-              <tr>
-                <td class="p-2.5 font-medium">Pilihan Ganda</td>
-                <td class="p-2.5"><input id="jmlPg" type="number" min="0" max="50" value="5" oninput="updateSummaryCounts()" class="w-full text-center border rounded px-2 py-1" /></td>
-                <td class="p-2.5"><input id="skorPg" type="number" min="1" value="2" class="w-full text-center border rounded px-2 py-1" /></td>
-                <td class="p-2.5">
-                  <select id="opsiPg" class="border rounded px-2 py-1 text-xs bg-white">
-                    <option value="5" selected>5 Opsi (A–E)</option>
-                    <option value="4">4 Opsi (A–D)</option>
-                  </select>
-                </td>
-              </tr>
-              <tr>
-                <td class="p-2.5 font-medium">Kotak Centang <span class="text-xs text-slate-500 block">Banyak jawaban benar</span></td>
-                <td class="p-2.5"><input id="jmlCheckbox" type="number" min="0" max="50" value="2" oninput="updateSummaryCounts()" class="w-full text-center border rounded px-2 py-1" /></td>
-                <td class="p-2.5"><input id="skorCheckbox" type="number" min="1" value="3" class="w-full text-center border rounded px-2 py-1" /></td>
-                <td class="p-2.5 text-xs text-slate-500">Jumlah opsi (4–6) & jumlah kunci benar (2–4) otomatis bervariasi.</td>
-              </tr>
-              <tr>
-                <td class="p-2.5 font-medium">Kisi Pilihan Ganda <span class="text-xs text-slate-500 block">1 jawaban per baris</span></td>
-                <td class="p-2.5"><input id="jmlGridPg" type="number" min="0" max="50" value="1" oninput="updateSummaryCounts()" class="w-full text-center border rounded px-2 py-1" /></td>
-                <td class="p-2.5"><input id="skorGridPg" type="number" min="1" value="1" class="w-full text-center border rounded px-2 py-1" /> <span class="text-[10px] text-slate-400 block text-center">per baris</span></td>
-                <td class="p-2.5 text-xs text-slate-500">Jumlah baris & kolom otomatis bervariasi antar nomor.</td>
-              </tr>
-              <tr>
-                <td class="p-2.5 font-medium">Petak Kotak Centang <span class="text-xs text-slate-500 block">Multi jawaban per baris</span></td>
-                <td class="p-2.5"><input id="jmlGridCheckbox" type="number" min="0" max="50" value="1" oninput="updateSummaryCounts()" class="w-full text-center border rounded px-2 py-1" /></td>
-                <td class="p-2.5"><input id="skorGridCheckbox" type="number" min="1" value="2" class="w-full text-center border rounded px-2 py-1" /> <span class="text-[10px] text-slate-400 block text-center">per baris</span></td>
-                <td class="p-2.5 text-xs text-slate-500">Baris & kolom bervariasi, jawaban benar beragam per baris.</td>
-              </tr>
-              <tr>
-                <td class="p-2.5 font-medium">Isian Singkat <span class="text-xs text-slate-500 block">Jawaban objektif 1–3 kata</span></td>
-                <td class="p-2.5"><input id="jmlShort" type="number" min="0" max="50" value="1" oninput="updateSummaryCounts()" class="w-full text-center border rounded px-2 py-1" /></td>
-                <td class="p-2.5"><input id="skorShort" type="number" min="1" value="3" class="w-full text-center border rounded px-2 py-1" /></td>
-                <td class="p-2.5 text-xs text-slate-500">Dilengkapi variasi kunci jawaban otomatis di GForm.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="text-xs text-slate-500 mt-2">Tips: Untuk uji coba pertama, cukup mulai dari 5–10 soal dulu. Maksimal 50 soal sekali generate.</p>
-      </div>
-
-      <!-- Card 4: Aturan Opsional Google Form -->
-      <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-200">
-        <h2 class="text-base font-bold text-blue-950 mb-4 border-b pb-2">4. Aturan & Validasi Google Form (Opsional)</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-          <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-            <input id="optIdentity" type="checkbox" checked class="w-4 h-4 accent-blue-800" />
-            <span>Tambahkan Bagian 1: Identitas Siswa (Nama & Kelas)</span>
-          </label>
-          <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-            <input id="optRequiredAll" type="checkbox" checked class="w-4 h-4 accent-blue-800" />
-            <span>Wajib dijawab untuk semua soal (Required)</span>
-          </label>
-          <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-            <input id="optRequiredPerRow" type="checkbox" checked class="w-4 h-4 accent-blue-800" />
-            <span>Perlu satu jawaban di setiap baris (Kisi/Petak)</span>
-          </label>
-          <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-            <input id="optLimitOnePerCol" type="checkbox" class="w-4 h-4 accent-blue-800" />
-            <span>Batasi 1 jawaban per kolom (Kisi/Petak — tipe menjodohkan)</span>
-          </label>
-          <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-            <input id="optShuffleOptions" type="checkbox" class="w-4 h-4 accent-blue-800" />
-            <span>Acak urutan opsi jawaban (PG & Kotak Centang)</span>
-          </label>
-          <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-            <input id="optShuffleGridRows" type="checkbox" class="w-4 h-4 accent-blue-800" />
-            <span>Acak urutan baris (Kisi PG & Petak Kotak Centang)</span>
-          </label>
-          <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-            <input id="optShuffleQuestions" type="checkbox" class="w-4 h-4 accent-blue-800" />
-            <span>Acak urutan soal di Google Form</span>
-          </label>
-          <div class="p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold">Validasi Kotak Centang:</span>
-            <select id="optCheckboxVal" class="border rounded px-2 py-1 text-xs bg-white">
-              <option value="none">Tidak ada (Bebas)</option>
-              <option value="exact">Pilih tepat sejumlah kunci</option>
-              <option value="max">Pilih maksimal sejumlah kunci</option>
-            </select>
-          </div>
-          <div class="p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2 sm:col-span-2">
-            <span class="text-xs font-semibold">Validasi Isian Singkat:</span>
-            <select id="optShortVal" class="border rounded px-2 py-1 text-xs bg-white">
-              <option value="none">Tidak ada (Bebas)</option>
-              <option value="max_length_50">Batas panjang maksimal 50 karakter</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tombol Generate -->
-      <div class="flex justify-end">
-        <button id="btnGenerate" onclick="handleGenerateDraft()"
-          class="bg-blue-900 hover:bg-blue-800 text-white font-bold px-6 py-3 rounded-xl shadow-md transition flex items-center gap-2">
-          <span>Buat Draf Soal, Kisi-Kisi & Analisis Kualitatif</span>
-          <span>&rarr;</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== STEP 2: EDITOR & PREVIEW ==================== -->
-    <section id="step2Section" class="hidden space-y-5">
-      <div class="bg-white rounded-xl shadow-sm p-4 border border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div>
-          <h2 class="text-base font-bold text-blue-950">Review & Editor Soal Sebelum Ekspor</h2>
-          <p id="editorStats" class="text-xs text-slate-600 mt-0.5"></p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="goToStep(1)" class="px-4 py-2 text-sm font-semibold rounded-lg border border-slate-300 hover:bg-slate-100">
-            &larr; Kembali ke Input
-          </button>
-          <button id="btnExport" onclick="handleExportAll()"
-            class="px-5 py-2 text-sm font-bold rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white shadow">
-            Ekspor ke GForm & 4 File Word (.docx)
+        <div class="flex justify-end">
+          <button id="btnGenerate" onclick="handleGenerateDraft()"
+            class="bg-[#4c1d95] hover:bg-[#3b0764] text-white font-bold px-6 py-3 rounded-xl shadow-md transition flex items-center gap-2">
+            <span>Buat Draf Soal & Kisi-Kisi</span>
+            <span>&rarr;</span>
           </button>
         </div>
-      </div>
+      </section>
 
-      <!-- Kotak Peringatan Validasi (Anti Soal Hantu) -->
-      <div id="warningBox" class="hidden bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-sm text-amber-900">
-        <p class="font-bold mb-1">Peringatan Validasi Otomatis:</p>
-        <ul id="warningList" class="list-disc pl-5 space-y-1 text-xs"></ul>
-      </div>
-
-      <!-- Daftar Kartu Editor Soal -->
-      <div id="editorContainer" class="space-y-4"></div>
-
-      <!-- Tombol Ekspor Bawah -->
-      <div class="flex justify-between items-center pt-2">
-        <button onclick="goToStep(1)" class="px-4 py-2.5 text-sm font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-100">
-          &larr; Ubah Pengaturan
-        </button>
-        <button onclick="handleExportAll()"
-          class="px-6 py-3 text-sm font-bold rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white shadow-md">
-          Finalisasi & Ekspor Semua Dokumen &rarr;
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== STEP 3: HASIL EKSPOR ==================== -->
-    <section id="step3Section" class="hidden space-y-5">
-      <div class="bg-white rounded-xl shadow-sm p-6 border border-emerald-200">
-        <div class="flex items-center gap-3 mb-4">
-          <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-bold">✓</div>
+      <!-- ==================== STEP 2: EDITOR & PREVIEW ==================== -->
+      <section id="step2Section" class="hidden space-y-5">
+        <div class="bg-white rounded-xl shadow-sm p-4 border border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
-            <h2 class="text-lg font-bold text-emerald-900">Paket Perangkat Soal Berhasil Dibuat!</h2>
-            <p id="resultSubtitle" class="text-xs text-slate-600"></p>
+            <h2 class="text-base font-bold text-[#381363]">Review & Editor Soal Sebelum Ekspor</h2>
+            <p id="editorStats" class="text-xs text-slate-600 mt-0.5"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="goToStep(1)" class="px-4 py-2 text-sm font-semibold rounded-lg border border-slate-300 hover:bg-slate-100">
+              &larr; Kembali ke Input
+            </button>
+            <button id="btnExport" onclick="handleExportAll()"
+              class="px-5 py-2 text-sm font-bold rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white shadow">
+              Ekspor ke GForm & 4 File Word (.docx)
+            </button>
           </div>
         </div>
 
-        <!-- Pengingat Media Manual -->
-        <div id="mediaReminderBox" class="hidden bg-amber-50 border border-amber-300 rounded-lg p-4 mb-5 text-sm text-amber-900">
-          <p class="font-bold mb-1">Pengingat: Soal Berikut Memerlukan Penyisipan Gambar/Simbol Manual</p>
-          <ul id="mediaReminderList" class="list-disc pl-5 space-y-1 text-xs"></ul>
+        <div id="warningBox" class="hidden bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-sm text-amber-900">
+          <p class="font-bold mb-1">Peringatan Validasi Otomatis:</p>
+          <ul id="warningList" class="list-disc pl-5 space-y-1 text-xs"></ul>
         </div>
 
-        <!-- Catatan Share jika ada error email -->
-        <div id="shareNotesBox" class="hidden bg-red-50 border border-red-300 rounded-lg p-4 mb-5 text-xs text-red-800">
-          <p class="font-bold mb-1">Catatan Berbagi Akses:</p>
-          <ul id="shareNotesList" class="list-disc pl-5"></ul>
-        </div>
+        <div id="editorContainer" class="space-y-4"></div>
 
-        <!-- Tombol Utama -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
-          <a id="linkFolder" href="#" target="_blank"
-            class="block text-center bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 px-4 rounded-xl text-sm shadow">
-            Buka Folder Google Drive
-          </a>
-          <a id="linkFormEdit" href="#" target="_blank"
-            class="block text-center bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 px-4 rounded-xl text-sm shadow">
-            Buka Editor Google Form
-          </a>
-          <a id="linkFormResponder" href="#" target="_blank"
-            class="block text-center bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-xl text-sm shadow">
-            Buka Link Ujian Siswa
-          </a>
-        </div>
-
-        <!-- Daftar 4 File Word -->
-        <div class="border-t pt-4">
-          <h3 class="text-sm font-bold text-slate-700 mb-3">4 Dokumen Word (.docx) Siap Cetak / Edit:</h3>
-          <div id="docxLinksList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm"></div>
-        </div>
-
-        <div class="mt-6 pt-4 border-t flex justify-end">
-          <button onclick="resetForNewExam()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold">
-            + Buat Paket Soal Baru
+        <div class="flex justify-between items-center pt-2">
+          <button onclick="goToStep(1)" class="px-4 py-2.5 text-sm font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-100">
+            &larr; Ubah Pengaturan
+          </button>
+          <button onclick="handleExportAll()"
+            class="px-6 py-3 text-sm font-bold rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white shadow-md">
+            Finalisasi & Ekspor Semua Dokumen &rarr;
           </button>
         </div>
-      </div>
-    </section>
+      </section>
 
-  </main>
+      <!-- ==================== STEP 3: HASIL EKSPOR ==================== -->
+      <section id="step3Section" class="hidden space-y-5">
+        <div class="bg-white rounded-xl shadow-sm p-6 border border-emerald-200">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-bold">✓</div>
+            <div>
+              <h2 class="text-lg font-bold text-emerald-900">Paket Perangkat Soal Berhasil Dibuat!</h2>
+              <p id="resultSubtitle" class="text-xs text-slate-600"></p>
+            </div>
+          </div>
+
+          <div id="mediaReminderBox" class="hidden bg-amber-50 border border-amber-300 rounded-lg p-4 mb-5 text-sm text-amber-900">
+            <p class="font-bold mb-1">Pengingat: Soal Berikut Memerlukan Penyisipan Gambar/Simbol Manual</p>
+            <ul id="mediaReminderList" class="list-disc pl-5 space-y-1 text-xs"></ul>
+          </div>
+
+          <div id="shareNotesBox" class="hidden bg-red-50 border border-red-300 rounded-lg p-4 mb-5 text-xs text-red-800">
+            <p class="font-bold mb-1">Catatan Berbagi Akses:</p>
+            <ul id="shareNotesList" class="list-disc pl-5"></ul>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+            <a id="linkFolder" href="#" target="_blank"
+              class="block text-center bg-[#381363] hover:bg-[#4c1d95] text-white font-bold py-3 px-4 rounded-xl text-sm shadow">
+              Buka Folder Google Drive
+            </a>
+            <a id="linkFormEdit" href="#" target="_blank"
+              class="block text-center bg-purple-700 hover:bg-purple-600 text-white font-bold py-3 px-4 rounded-xl text-sm shadow">
+              Buka Editor Google Form
+            </a>
+            <a id="linkFormResponder" href="#" target="_blank"
+              class="block text-center bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-xl text-sm shadow">
+              Buka Link Ujian Siswa
+            </a>
+          </div>
+
+          <div class="border-t pt-4">
+            <h3 class="text-sm font-bold text-slate-700 mb-3">4 Dokumen Word (.docx) Siap Cetak / Edit:</h3>
+            <div id="docxLinksList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm"></div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t flex justify-end">
+            <button onclick="resetForNewExam()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold">
+              + Buat Paket Soal Baru
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
 
   <!-- Loading Overlay -->
   <div id="loadingOverlay" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full text-center space-y-3">
       <div class="loader mx-auto"></div>
-      <h3 id="loadingTitle" class="font-bold text-blue-950 text-base">Memproses...</h3>
+      <h3 id="loadingTitle" class="font-bold text-[#381363] text-base">Memproses...</h3>
       <p id="loadingDesc" class="text-xs text-slate-600">Mohon tunggu, jangan tutup halaman ini.</p>
     </div>
   </div>
@@ -402,42 +504,197 @@
   // =========================================================================
   const API_URL = "https://script.google.com/macros/s/AKfycbwb6CC_0gO3-Rt4GgPm3wLAyUZBp1c-lWEDpY1EGQsL1vpYRJQyJW_uTlwmQ4Wj8jcc/exec";
 
-  // State aplikasi
+  const SESSION_KEY = "generator_soal_user_v2";
+  let teacherList = [];
+  let currentUser = null; // { nama, nip, email, pin }
   let uploadedAttachments = [];
-  let currentDraft = null; // { meta, soal }
+  let currentDraft = null;
 
-  // Cek koneksi server saat halaman dibuka
   window.addEventListener("DOMContentLoaded", () => {
     updateSummaryCounts();
-    checkServerConnection();
+    initAppAndTeachers();
+
+    // Tutup dropdown guru saat klik di luar
+    document.addEventListener("click", (e) => {
+      const dd = document.getElementById("teacherDropdown");
+      const inp = document.getElementById("loginNamaInput");
+      if (dd && inp && !dd.contains(e.target) && e.target !== inp) {
+        dd.classList.add("hidden");
+      }
+    });
   });
 
-  async function checkServerConnection() {
-    const badge = document.getElementById("serverStatus");
+  // ==================== INIT & LOGIN LOGIC ====================
+  async function initAppAndTeachers() {
+    const hint = document.getElementById("teacherCountHint");
+
     if (!API_URL || API_URL.includes("ISI_URL_WEB_APP")) {
-      badge.textContent = "URL Server (/exec) belum diisi!";
-      badge.className = "text-xs px-3 py-1 rounded-full bg-red-600 text-white font-semibold";
+      hint.textContent = "URL Server (/exec) belum diisi di kode index.html!";
+      hint.className = "text-[11px] text-red-600 font-semibold mt-1.5";
       return;
     }
+
+    // Pulihkan sesi login jika guru masih dalam tab yang sama
+    try {
+      const saved = sessionStorage.getItem(SESSION_KEY);
+      if (saved) {
+        currentUser = JSON.parse(saved);
+        enterAppView();
+      }
+    } catch (e) {}
+
     try {
       const res = await fetch(API_URL);
       const data = await res.json();
       if (data.status === "ok") {
-        badge.textContent = "Server Terhubung";
-        badge.className = "text-xs px-3 py-1 rounded-full bg-emerald-600 text-white font-semibold";
+        teacherList = Array.isArray(data.teachers) ? data.teachers : [];
+        if (data.schoolName) {
+          document.getElementById("loginSchoolName").textContent = data.schoolName;
+        }
+        if (data.logoDataUri) {
+          const lImg = document.getElementById("loginLogoImg");
+          const hImg = document.getElementById("headerLogoImg");
+          lImg.src = data.logoDataUri;
+          lImg.classList.remove("hidden");
+          document.getElementById("loginLogoFallback").classList.add("hidden");
+          hImg.src = data.logoDataUri;
+          hImg.classList.remove("hidden");
+        }
+        hint.textContent = teacherList.length > 0
+          ? `${teacherList.length} guru terdaftar — ketik sebagian nama untuk cari cepat.`
+          : `Belum ada data guru di tab Users_Guru Sheet Master.`;
       } else {
-        throw new Error("Respon tidak sesuai");
+        throw new Error(data.message || "Gagal memuat data server.");
       }
     } catch (e) {
-      badge.textContent = "Gagal cek server (pastikan akses 'Anyone')";
-      badge.className = "text-xs px-3 py-1 rounded-full bg-amber-500 text-slate-950 font-semibold";
+      hint.textContent = "Gagal terhubung ke server: " + e.message;
+      hint.className = "text-[11px] text-red-600 mt-1.5";
     }
   }
 
-  // Handle Upload File (PDF / Gambar -> Base64)
+  function openTeacherDropdown() {
+    filterTeacherDropdown(document.getElementById("loginNamaInput").value);
+  }
+
+  function filterTeacherDropdown(query) {
+    const dd = document.getElementById("teacherDropdown");
+    const btnClear = document.getElementById("btnClearNama");
+    const q = String(query || "").trim().toLowerCase();
+
+    btnClear.classList.toggle("hidden", q.length === 0);
+
+    const filtered = q
+      ? teacherList.filter(name => name.toLowerCase().includes(q))
+      : teacherList;
+
+    if (filtered.length === 0) {
+      dd.innerHTML = `<div class="px-4 py-3 text-xs text-slate-500">Nama guru tidak ditemukan.</div>`;
+    } else {
+      dd.innerHTML = filtered.map(name => `
+        <button type="button" onmousedown="selectTeacher('${escapeJs(name)}')"
+          class="w-full text-left px-4 py-2.5 hover:bg-purple-50 hover:text-purple-900 transition text-slate-700">
+          ${escapeHtml(name)}
+        </button>
+      `).join("");
+    }
+    dd.classList.remove("hidden");
+  }
+
+  function selectTeacher(name) {
+    document.getElementById("loginNamaInput").value = name;
+    document.getElementById("btnClearNama").classList.remove("hidden");
+    document.getElementById("teacherDropdown").classList.add("hidden");
+    document.getElementById("loginPinInput").focus();
+  }
+
+  function clearTeacherInput() {
+    const inp = document.getElementById("loginNamaInput");
+    inp.value = "";
+    document.getElementById("btnClearNama").classList.add("hidden");
+    inp.focus();
+    filterTeacherDropdown("");
+  }
+
+  function togglePinVisibility() {
+    const inp = document.getElementById("loginPinInput");
+    inp.type = inp.type === "password" ? "text" : "password";
+  }
+
+  async function handleLoginSubmit(e) {
+    e.preventDefault();
+    const nama = document.getElementById("loginNamaInput").value.trim();
+    const pin = document.getElementById("loginPinInput").value.trim();
+    const errBox = document.getElementById("loginErrorBox");
+    const btn = document.getElementById("btnLoginSubmit");
+
+    errBox.classList.add("hidden");
+
+    if (!nama || !pin) {
+      errBox.textContent = "Harap pilih Nama Guru dan masukkan PIN Akses.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Memverifikasi...";
+
+    try {
+      const res = await postToGas({ action: "login", nama: nama, pin: pin });
+      if (res.status !== "success" || !res.user) {
+        throw new Error(res.message || "Login gagal.");
+      }
+      currentUser = {
+        nama: res.user.nama,
+        nip: res.user.nip || "",
+        email: res.user.email || "",
+        pin: pin
+      };
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      document.getElementById("loginPinInput").value = "";
+      enterAppView();
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Masuk";
+    }
+  }
+
+  function enterAppView() {
+    if (!currentUser) return;
+    document.getElementById("loginView").classList.add("hidden");
+    document.getElementById("appView").classList.remove("hidden");
+
+    document.getElementById("headerUserName").textContent = currentUser.nama;
+    document.getElementById("headerUserNip").textContent = currentUser.nip ? `NIP. ${currentUser.nip}` : "Guru Mata Pelajaran";
+    document.getElementById("penyusunBadge").textContent =
+      `Penyusun: ${currentUser.nama}` + (currentUser.nip ? ` (${currentUser.nip})` : "");
+
+    // Auto-isi kolom email opsional jika tersedia di Sheet Users_Guru
+    const emailEl = document.getElementById("emailGuru");
+    if (currentUser.email && !emailEl.value) {
+      emailEl.value = currentUser.email;
+    }
+  }
+
+  function handleLogout() {
+    if (!confirm("Keluar dari sesi saat ini?")) return;
+    sessionStorage.removeItem(SESSION_KEY);
+    currentUser = null;
+    currentDraft = null;
+    uploadedAttachments = [];
+    renderFileList();
+    document.getElementById("emailGuru").value = "";
+    document.getElementById("appView").classList.add("hidden");
+    document.getElementById("loginView").classList.remove("hidden");
+    goToStep(1);
+  }
+
+  // ==================== FILE UPLOAD & SUMMARY ====================
   document.getElementById("fileInput").addEventListener("change", async (e) => {
     const files = Array.from(e.target.files || []);
-    const maxTotalBytes = 12 * 1024 * 1024; // 12 MB
+    const maxTotalBytes = 12 * 1024 * 1024;
     let currentBytes = uploadedAttachments.reduce((acc, f) => acc + (f.size || 0), 0);
 
     for (const file of files) {
@@ -477,7 +734,7 @@
     uploadedAttachments.forEach((f, idx) => {
       const kb = Math.round((f.size || 0) / 1024);
       const chip = document.createElement("div");
-      chip.className = "flex items-center gap-2 bg-blue-50 text-blue-900 border border-blue-200 px-3 py-1 rounded-full text-xs";
+      chip.className = "flex items-center gap-2 bg-purple-50 text-purple-900 border border-purple-200 px-3 py-1 rounded-full text-xs";
       chip.innerHTML = `
         <span>${escapeHtml(f.fileName)} (${kb} KB)</span>
         <button type="button" onclick="removeAttachment(${idx})" class="text-red-600 font-bold hover:text-red-800">&times;</button>
@@ -512,12 +769,13 @@
     const sBadge = document.getElementById("totalSoalBadge");
     sBadge.textContent = `Total: ${totalSoal} Soal`;
     sBadge.className = (totalSoal > 0 && totalSoal <= 50)
-      ? "text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900"
+      ? "text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900"
       : "text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700";
   }
 
   function collectGFormSettings() {
     return {
+      splitSectionByType: document.getElementById("optSectionMode").value === "split",
       includeIdentityFields: document.getElementById("optIdentity").checked,
       requiredAll: document.getElementById("optRequiredAll").checked,
       requiredPerRow: document.getElementById("optRequiredPerRow").checked,
@@ -532,17 +790,14 @@
 
   // ==================== STEP 1 -> GENERATE DRAFT ====================
   async function handleGenerateDraft() {
-    if (!API_URL || API_URL.includes("ISI_URL_WEB_APP")) {
-      return alert("Harap isi konstanta API_URL di dalam kode index.html dengan URL /exec Apps Script Anda terlebih dahulu.");
-    }
+    if (!currentUser) return alert("Silakan login terlebih dahulu.");
 
     const emailGuru = document.getElementById("emailGuru").value.trim();
-    const namaGuru = document.getElementById("namaGuru").value.trim();
     const mapel = document.getElementById("mapel").value.trim();
     const materiTeks = document.getElementById("materiTeks").value.trim();
 
-    if (!emailGuru || !namaGuru || !mapel) {
-      return alert("Email Guru, Nama Guru, dan Mata Pelajaran wajib diisi.");
+    if (!mapel) {
+      return alert("Mata Pelajaran wajib diisi.");
     }
     if (!materiTeks && uploadedAttachments.length === 0) {
       return alert("Isi teks materi/TP atau upload minimal 1 file PDF/gambar materi.");
@@ -569,15 +824,17 @@
 
     const payload = {
       action: "generate_draft",
+      auth: { nama: currentUser.nama, pin: currentUser.pin },
       meta: {
         emailGuru: emailGuru,
-        namaGuru: namaGuru,
-        nipGuru: document.getElementById("nipGuru").value.trim(),
+        namaGuru: currentUser.nama,
+        nipGuru: currentUser.nip,
         mapel: mapel,
         kelas: document.getElementById("kelas").value,
         fase: document.getElementById("fase").value,
-        bentukKegiatan: document.getElementById("bentukKegiatan").value.trim() || "PSAS",
-        alokasiWaktu: document.getElementById("alokasiWaktu").value.trim() || "90 menit"
+        bentukKegiatan: document.getElementById("bentukKegiatan").value.trim() || "PENILAIAN TENGAH SEMESTER",
+        alokasiWaktu: document.getElementById("alokasiWaktu").value.trim() || "90 menit",
+        materiInti: document.getElementById("materiInti").value.trim()
       },
       materiTeks: materiTeks,
       attachments: uploadedAttachments.map(a => ({
@@ -599,7 +856,7 @@
       gformSettings: collectGFormSettings()
     };
 
-    showLoading("Menyusun Soal, Kisi-Kisi & Telaah Kualitatif...", "Gemini AI sedang membaca materi dan menyusun butir soal anti-monoton (biasanya 20–60 detik).");
+    showLoading("Menyusun Soal & Kisi-Kisi...", "Gemini AI sedang membaca materi dan menyusun butir soal anti-monoton (biasanya 15–45 detik).");
 
     try {
       const res = await postToGas(payload);
@@ -622,7 +879,6 @@
     const soalList = (currentDraft && currentDraft.soal) || [];
     container.innerHTML = "";
 
-    // Hitung sebaran kunci PG & kesulitan agar guru langsung lihat tidak monoton
     const letters = ["A", "B", "C", "D", "E"];
     const pgKeyDist = {};
     const diffDist = { Mudah: 0, Sedang: 0, Sulit: 0 };
@@ -638,7 +894,6 @@
       `Total: ${soalList.length} soal | Kesulitan: Mudah (${diffDist.Mudah}), Sedang (${diffDist.Sedang}), Sulit (${diffDist.Sulit})` +
       (pgDistStr ? ` | Sebaran Kunci PG: ${pgDistStr}` : "");
 
-    // Warnings
     const wBox = document.getElementById("warningBox");
     const wList = document.getElementById("warningList");
     if (warnings && warnings.length > 0) {
@@ -658,7 +913,7 @@
       if (s.tipe === "pg" || s.tipe === "checkbox") {
         const isRadio = s.tipe === "pg";
         bodyHtml = `<div class="space-y-2">
-          <p class="text-xs font-semibold text-slate-600">${isRadio ? "Opsi Pilihan Ganda (pilih 1 kunci benar — akan dicetak merah di Word):" : "Opsi Kotak Centang (centang semua kunci benar — akan dicetak merah di Word):"}</p>
+          <p class="text-xs font-semibold text-slate-600">${isRadio ? "Opsi Pilihan Ganda (pilih 1 kunci benar — hanya kunci benar yang dicetak merah di Word):" : "Opsi Kotak Centang (centang semua kunci benar — hanya kunci benar yang dicetak merah di Word):"}</p>
           ${(s.opsi || []).map((opt, oIdx) => {
             const checked = (s.kunci_indeks || []).includes(oIdx);
             return `
@@ -677,9 +932,9 @@
         const rows = s.baris || [];
         bodyHtml = `
           <div class="space-y-2 overflow-x-auto">
-            <p class="text-xs font-semibold text-slate-600">Tabel ${isRadio ? "Kisi Pilihan Ganda" : "Petak Kotak Centang"} (klik tanda ✓ untuk mengubah kunci):</p>
+            <p class="text-xs font-semibold text-slate-600">Tabel ${isRadio ? "Kisi Pilihan Ganda" : "Petak Kotak Centang"} (klik untuk mengubah kunci):</p>
             <table class="w-full text-xs border border-slate-300">
-              <thead class="bg-blue-50">
+              <thead class="bg-purple-50">
                 <tr>
                   <th class="p-2 border border-slate-300 text-left w-1/2">Pernyataan / Baris</th>
                   ${cols.map((c, cIdx) => `
@@ -722,9 +977,9 @@
       card.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-blue-900 text-white text-xs font-bold">No. ${s.no}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#381363] text-white text-xs font-bold">No. ${s.no}</span>
             <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">${mapTipeLabelUi(s.tipe)}</span>
-            <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 text-xs font-semibold">${escapeHtml(s.level_kognitif)} • ${escapeHtml(s.kesulitan)}</span>
+            <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-900 text-xs font-semibold">${escapeHtml(s.level_kognitif)} • ${escapeHtml(s.kesulitan)}</span>
             ${s.butuh_media ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Perlu Media Manual</span>` : ""}
           </div>
           <div class="flex items-center gap-2 text-xs">
@@ -741,13 +996,13 @@
         <div>
           <label class="block text-xs font-semibold text-slate-500 mb-1">Rumusan Pertanyaan:</label>
           <textarea rows="2" oninput="updateSoalField(${idx}, 'pertanyaan', this.value)"
-            class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">${escapeHtml(s.pertanyaan)}</textarea>
+            class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 outline-none">${escapeHtml(s.pertanyaan)}</textarea>
         </div>
 
         ${bodyHtml}
 
         <details class="text-xs bg-slate-50 rounded-lg p-2.5 border border-slate-200">
-          <summary class="font-semibold text-slate-700 cursor-pointer">Detail Kisi-Kisi & Analisis Kualitatif (Klik untuk lihat/edit)</summary>
+          <summary class="font-semibold text-slate-700 cursor-pointer">Detail Kisi-Kisi Soal (Klik untuk lihat/edit)</summary>
           <div class="mt-2.5 grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <div>
               <label class="block font-semibold text-slate-600 mb-0.5">Materi Inti:</label>
@@ -755,12 +1010,9 @@
                 class="w-full border rounded px-2 py-1 bg-white" />
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-0.5">Keputusan Telaah Kualitatif:</label>
-              <select onchange="updateTelaahField(${idx}, 'keputusan', this.value)" class="w-full border rounded px-2 py-1 bg-white">
-                <option value="Diterima Tanpa Perbaikan" ${(s.telaah && s.telaah.keputusan === "Diterima Tanpa Perbaikan") ? "selected" : ""}>Diterima Tanpa Perbaikan</option>
-                <option value="Diterima dengan Perbaikan" ${(s.telaah && s.telaah.keputusan === "Diterima dengan Perbaikan") ? "selected" : ""}>Diterima dengan Perbaikan</option>
-                <option value="Ditolak" ${(s.telaah && s.telaah.keputusan === "Ditolak") ? "selected" : ""}>Ditolak</option>
-              </select>
+              <label class="block font-semibold text-slate-600 mb-0.5">Tujuan Pembelajaran (TP):</label>
+              <input type="text" value="${escapeHtml(s.tp || "")}" oninput="updateSoalField(${idx}, 'tp', this.value)"
+                class="w-full border rounded px-2 py-1 bg-white" />
             </div>
             <div class="md:col-span-2">
               <label class="block font-semibold text-slate-600 mb-0.5">Indikator Soal:</label>
@@ -768,8 +1020,8 @@
                 class="w-full border rounded px-2 py-1 bg-white" />
             </div>
             <div class="md:col-span-2">
-              <label class="block font-semibold text-slate-600 mb-0.5">Catatan Telaah Kualitatif:</label>
-              <input type="text" value="${escapeHtml((s.telaah && s.telaah.catatan_telaah) || "")}" oninput="updateTelaahField(${idx}, 'catatan_telaah', this.value)"
+              <label class="block font-semibold text-slate-600 mb-0.5">Alur Capaian Pembelajaran (CP):</label>
+              <input type="text" value="${escapeHtml(s.cp || "")}" oninput="updateSoalField(${idx}, 'cp', this.value)"
                 class="w-full border rounded px-2 py-1 bg-white" />
             </div>
           </div>
@@ -780,13 +1032,8 @@
     });
   }
 
-  // Editor Mutators
   function updateSoalField(idx, field, val) {
     if (currentDraft && currentDraft.soal[idx]) currentDraft.soal[idx][field] = val;
-  }
-  function updateTelaahField(idx, field, val) {
-    if (!currentDraft.soal[idx].telaah) currentDraft.soal[idx].telaah = {};
-    currentDraft.soal[idx].telaah[field] = val;
   }
   function updateOptionText(idx, oIdx, val) {
     currentDraft.soal[idx].opsi[oIdx] = val;
@@ -832,18 +1079,20 @@
 
   // ==================== STEP 2 -> EXPORT ALL ====================
   async function handleExportAll() {
+    if (!currentUser) return alert("Silakan login terlebih dahulu.");
     if (!currentDraft || !currentDraft.soal || currentDraft.soal.length === 0) {
       return alert("Tidak ada soal untuk diekspor.");
     }
 
     const payload = {
       action: "export_all",
+      auth: { nama: currentUser.nama, pin: currentUser.pin },
       meta: currentDraft.meta,
       soal: currentDraft.soal,
       gformSettings: collectGFormSettings()
     };
 
-    showLoading("Membangun Google Form & 4 File Word (.docx)...", "Sedang mengisi kunci jawaban GForm, mencetak dokumen F4, membagikan akses editor, dan mengirim email notifikasi...");
+    showLoading("Membangun Google Form & 4 File Word (.docx)...", "Sedang mengisi kunci jawaban GForm, mencetak dokumen F4, dan menyiapkan Lembar Telaah MGMP...");
 
     try {
       const res = await postToGas(payload);
@@ -860,14 +1109,14 @@
   }
 
   function renderResult(result) {
-    document.getElementById("resultSubtitle").textContent =
-      `Folder "${result.folderName}" sudah dibagikan sebagai Editor ke ${currentDraft.meta.emailGuru} dan ringkasan link dikirim ke email Anda.`;
+    document.getElementById("resultSubtitle").textContent = result.emailShared
+      ? `Folder "${result.folderName}" sudah dibagikan sebagai Editor ke ${currentDraft.meta.emailGuru} dan ringkasan link dikirim ke email Anda.`
+      : `Folder "${result.folderName}" berhasil disimpan di Google Drive Master Server.`;
 
     document.getElementById("linkFolder").href = result.folderUrl;
     document.getElementById("linkFormEdit").href = result.formEditUrl;
     document.getElementById("linkFormResponder").href = result.formResponderUrl;
 
-    // Pengingat Media
     const mBox = document.getElementById("mediaReminderBox");
     const mList = document.getElementById("mediaReminderList");
     if (result.mediaReminders && result.mediaReminders.length > 0) {
@@ -879,7 +1128,6 @@
       mBox.classList.add("hidden");
     }
 
-    // Catatan share
     const sBox = document.getElementById("shareNotesBox");
     const sList = document.getElementById("shareNotesList");
     if (result.shareNotes && result.shareNotes.length > 0) {
@@ -889,20 +1137,17 @@
       sBox.classList.add("hidden");
     }
 
-    // 4 File Word
     const docList = document.getElementById("docxLinksList");
     docList.innerHTML = (result.docxFiles || []).map(d => `
       <a href="${d.url}" target="_blank"
-        class="flex items-center justify-between p-3 rounded-lg border border-slate-200 hover:bg-blue-50 hover:border-blue-300 transition">
-        <span class="font-medium text-blue-950 truncate pr-2">${escapeHtml(d.name)}</span>
-        <span class="text-xs font-bold text-blue-700 shrink-0">Buka &rarr;</span>
+        class="flex items-center justify-between p-3 rounded-lg border border-slate-200 hover:bg-purple-50 hover:border-purple-300 transition">
+        <span class="font-medium text-[#381363] truncate pr-2">${escapeHtml(d.name)}</span>
+        <span class="text-xs font-bold text-purple-700 shrink-0">Buka &rarr;</span>
       </a>
     `).join("");
   }
 
-  // ==================== UTILITIES ====================
   async function postToGas(payload) {
-    // Gunakan text/plain agar tidak terkena blokir CORS preflight oleh Google Apps Script
     const response = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -964,6 +1209,13 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function escapeJs(str) {
+    return String(str || "")
+      .replace(/\\/g, "\\\\")
+      .replace(/'/g, "\\'")
+      .replace(/"/g, '\\"');
   }
 </script>
 </body>
