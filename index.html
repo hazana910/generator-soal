@@ -546,6 +546,13 @@
       margin-bottom: 14px;
     }
 
+    .yt-box {
+      background: #FAF7FD;
+      border: 1px solid #DDD6FE;
+      border-radius: 10px;
+      padding: 13px 14px;
+    }
+
     .file-drop {
       width: 100%;
       border: 1.5px dashed var(--secondary);
@@ -881,7 +888,7 @@
         </button>
 
         <div class="login-help">Informasi lebih lanjut hubungi <strong>Admin Kurikulum</strong>.</div>
-        <div class="login-ver">v2.1.0</div>
+        <div class="login-ver">v2.3.0</div>
       </div>
     </div>
   </div>
@@ -939,7 +946,7 @@
         <button type="button" id="btnLogin" class="btn btn-primary login-submit-btn" onclick="doLogin()">Masuk</button>
 
         <div class="login-help">Kendala login atau lupa PIN? Hubungi <strong>Admin Kurikulum</strong>.</div>
-        <div class="login-ver">v2.1.0</div>
+        <div class="login-ver">v2.3.0</div>
       </div>
     </div>
   </div>
@@ -1022,26 +1029,48 @@
       <!-- Card 2: Materi Acuan -->
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">2. Materi Acuan Soal (Teks dan/atau Upload PDF &amp; Gambar)</h2>
+          <h2 class="card-title">2. Materi Acuan Soal (Teks, PDF/Gambar, dan/atau Link YouTube)</h2>
         </div>
 
         <div class="stack">
           <div class="field" style="margin:0;">
-            <label for="fileInput">Upload File Materi (PDF / Foto Halaman Buku — Opsional jika teks diisi)</label>
+            <label for="fileInput">Upload File Materi (PDF / Foto Halaman Buku — Opsional)</label>
             <input id="fileInput" type="file" multiple accept=".pdf,image/png,image/jpeg,image/webp" class="file-drop" />
-            <div class="helper">Bisa upload beberapa gambar atau PDF (maksimal total 12 MB agar proses cepat &amp; stabil).</div>
+            <div class="helper">Bisa upload beberapa gambar atau PDF (maksimal total 12 MB; foto besar otomatis dikompres agar upload cepat).</div>
             <div id="fileList" class="file-chips"></div>
           </div>
 
+          <!-- Input Link YouTube + Opsional Potong Menit -->
+          <div class="yt-box">
+            <div class="field" style="margin-bottom:10px;">
+              <label for="youtubeUrl">▶️ Link Video YouTube Materi (Opsional)</label>
+              <input id="youtubeUrl" type="url" oninput="updateYoutubeHint()"
+                     placeholder="Contoh: [youtube.com/watch?v=](https://youtube.com/watch?v=)... atau youtu.be/..." class="ctrl" />
+              <div id="youtubeHint" class="helper">
+                Disarankan video <strong>Publik</strong> berdurasi <strong>di bawah 15 menit</strong> agar proses cepat dan hemat kuota AI. Jika video lebih dari 15 menit, batasi bagian yang dibaca dengan mengisi kolom <strong>Mulai – Selesai Menit</strong> di bawah.
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field" style="margin:0;">
+                <label for="youtubeStart">Mulai Menit (Opsional — format MM:SS)</label>
+                <input id="youtubeStart" type="text" placeholder="Contoh: 00:00 atau 02:30" class="ctrl ctrl-sm" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="youtubeEnd">Selesai Menit (Opsional — format MM:SS)</label>
+                <input id="youtubeEnd" type="text" placeholder="Contoh: 12:00" class="ctrl ctrl-sm" />
+              </div>
+            </div>
+          </div>
+
           <div class="field" style="margin:0;">
-            <label for="materiTeks">Teks Materi / CP / TP / Catatan Khusus (Opsional jika upload file)</label>
+            <label for="materiTeks">Teks Materi / CP / TP / Catatan Khusus (Opsional jika upload file atau Link YouTube)</label>
             <textarea id="materiTeks" rows="5" placeholder="Tempelkan ringkasan materi, CP/TP, ayat/dalil, atau instruksi khusus cakupan bab yang akan diujikan..." class="ctrl"></textarea>
           </div>
 
           <label class="amber-box">
             <input id="allowMediaPlaceholder" type="checkbox" style="margin-top:3px;width:16px;height:16px;accent-color:#D97706;flex-shrink:0;" />
             <span>
-              <strong>Izinkan soal dengan penanda gambar/simbol manual</strong> (misal untuk ayat tajwid bergaris bawah, grafik, atau rumus kompleks yang akan Anda tempel sendiri nanti di GForm/Word). Jika <strong>tidak dicentang</strong>, sistem memaksa semua soal 100% mandiri berbasis teks tanpa merujuk gambar.
+              <strong>Izinkan soal dengan penanda gambar/simbol manual</strong> (misal untuk ayat tajwid bergaris bawah, grafik, atau rumus kompleks yang akan Anda tempel sendiri nanti di GForm/Word). Jika <strong>tidak dicentang</strong>, sistem memaksa semua soal 100% mandiri berbasis teks tanpa merujuk gambar atau tayangan video.
             </span>
           </label>
         </div>
@@ -1306,6 +1335,8 @@
 
   const SESSION_KEY = "generator_soal_user_v2";
   const LOCAL_API_KEY = "generator_soal_api_url";
+  const INIT_CACHE_KEY = "generator_soal_init_cache_v1";
+  const DEFAULT_YT_HINT_HTML = "Disarankan video <strong>Publik</strong> berdurasi <strong>di bawah 15 menit</strong> agar proses cepat dan hemat kuota AI. Jika video lebih dari 15 menit, batasi bagian yang dibaca dengan mengisi kolom <strong>Mulai – Selesai Menit</strong> di bawah.";
 
   let teacherList = [];
   let filteredTeachers = [];
@@ -1319,17 +1350,91 @@
     if (DEFAULT_API_URL && !DEFAULT_API_URL.includes("ISI_URL_WEB_APP")) {
       return DEFAULT_API_URL.trim();
     }
-    return (localStorage.getItem(LOCAL_API_KEY) || "").trim();
+    try {
+      return (localStorage.getItem(LOCAL_API_KEY) || "").trim();
+    } catch (e) {
+      return "";
+    }
   }
 
   function saveLocalApiUrl() {
     const val = document.getElementById("inputApiUrl").value.trim();
-    if (!val || !val.startsWith("https://")) {
-      return showDialog("URL Tidak Valid", "Tempel URL Web App Google Apps Script yang diawali https:// dan berakhiran /exec.", "⚠️");
+    const httpsPrefix = "https:" + "//";
+    if (!val || !val.startsWith(httpsPrefix)) {
+      return showDialog("URL Tidak Valid", "Tempel URL Web App Google Apps Script yang diawali https dan berakhiran /exec.", "⚠️");
     }
-    localStorage.setItem(LOCAL_API_KEY, val);
+    try { localStorage.setItem(LOCAL_API_KEY, val); } catch (e) {}
     document.getElementById("setupUrlBox").classList.add("hidden");
     initAppAndTeachers();
+  }
+
+  function applySchoolBranding(schoolName, logoDataUri) {
+    if (schoolName) {
+      document.getElementById("loginSchoolName").textContent = schoolName;
+      document.getElementById("maintSchoolName").textContent = schoolName;
+      document.getElementById("hdrSekolah").textContent = "Generator Soal Digital — " + schoolName;
+    }
+    if (logoDataUri) {
+      const lImg = document.getElementById("loginLogo");
+      const tImg = document.getElementById("topbarLogo");
+      const mImg = document.getElementById("maintLogo");
+      lImg.src = logoDataUri;
+      lImg.classList.remove("hidden");
+      document.getElementById("loginLogoFallback").classList.add("hidden");
+      tImg.src = logoDataUri;
+      tImg.classList.remove("hidden");
+      mImg.src = logoDataUri;
+      mImg.classList.remove("hidden");
+      document.getElementById("maintLogoFallback").classList.add("hidden");
+    }
+  }
+
+  // Muat daftar nama guru dari cache lokal secara instan (0 detik) tanpa menyimpan PIN
+  function hydrateFromLocalCache() {
+    try {
+      const raw = localStorage.getItem(INIT_CACHE_KEY);
+      if (!raw) return false;
+      const cached = JSON.parse(raw);
+      if (!cached || !Array.isArray(cached.teachers) || cached.teachers.length === 0) return false;
+
+      teacherList = cached.teachers;
+      applySchoolBranding(cached.schoolName, "");
+
+      const statusEl = document.getElementById("loginGuruStatus");
+      statusEl.style.color = "";
+      statusEl.textContent = `${teacherList.length} guru terdaftar — ketik sebagian nama untuk cari cepat.`;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function saveInitCache(schoolName, teachers) {
+    try {
+      localStorage.setItem(INIT_CACHE_KEY, JSON.stringify({
+        schoolName: schoolName || "",
+        teachers: Array.isArray(teachers) ? teachers : [],
+        updatedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  // Cek cepat apakah logo.png sudah tersedia di GitHub Pages agar server tidak perlu baca DriveApp
+  function waitLocalLogoStatus(timeoutMs) {
+    return new Promise((resolve) => {
+      const img = document.getElementById("loginLogo");
+      if (!img) return resolve(false);
+      if (img.complete) return resolve(img.naturalWidth > 0);
+      let settled = false;
+      const done = (ok) => {
+        if (settled) return;
+        settled = true;
+        resolve(ok);
+      };
+      img.addEventListener("load", () => done(true), { once: true });
+      img.addEventListener("error", () => done(false), { once: true });
+      setTimeout(() => done(img.complete && img.naturalWidth > 0), timeoutMs || 350);
+    });
   }
 
   window.addEventListener("DOMContentLoaded", () => {
@@ -1345,6 +1450,62 @@
     });
   });
 
+  // ==================== YOUTUBE HELPERS ====================
+  function extractYoutubeIdClient(rawUrl) {
+    const s = String(rawUrl || "").trim();
+    if (!s) return "";
+    const patterns = [
+      /(?:youtube\.com\/watch\?(?:.*&)?v=)([A-Za-z0-9_-]{11})/,
+      /(?:youtu\.be\/)([A-Za-z0-9_-]{11})/,
+      /(?:youtube\.com\/(?:shorts|embed|live)\/)([A-Za-z0-9_-]{11})/
+    ];
+    for (let i = 0; i < patterns.length; i++) {
+      const m = s.match(patterns[i]);
+      if (m && m[1]) return m[1];
+    }
+    return "";
+  }
+
+  function parseTimeToSecondsClient(rawTime) {
+    const s = String(rawTime || "").trim();
+    if (!s) return null;
+    const parts = s.split(":");
+    if (parts.length !== 2 && parts.length !== 3) return -1;
+    const nums = parts.map(p => (/^\d{1,2}$/.test(p) ? parseInt(p, 10) : -1));
+    if (nums.some(n => n < 0)) return -1;
+    if (nums.length === 2) {
+      if (nums[1] >= 60) return -1;
+      return nums[0] * 60 + nums[1];
+    }
+    if (nums[1] >= 60 || nums[2] >= 60) return -1;
+    return nums[0] * 3600 + nums[1] * 60 + nums[2];
+  }
+
+  function updateYoutubeHint() {
+    const val = document.getElementById("youtubeUrl").value.trim();
+    const hint = document.getElementById("youtubeHint");
+    if (!val) {
+      hint.style.color = "";
+      hint.innerHTML = DEFAULT_YT_HINT_HTML;
+      return;
+    }
+    const vid = extractYoutubeIdClient(val);
+    if (vid) {
+      hint.style.color = "#047857";
+      hint.innerHTML = `✅ Link YouTube valid (ID: <strong>${escapeHtml(vid)}</strong>). Pastikan video berstatus <strong>Publik</strong> &amp; durasi disarankan <strong>&lt; 15 menit</strong> (atau isi batas Mulai – Selesai Menit).`;
+    } else {
+      hint.style.color = "#DC2626";
+      hint.textContent = "⚠️ Format link YouTube belum dikenali. Gunakan link video YouTube standar ([youtube.com/watch?v=](https://youtube.com/watch?v=)... atau youtu.be/...).";
+    }
+  }
+
+  function clearYoutubeInputs() {
+    document.getElementById("youtubeUrl").value = "";
+    document.getElementById("youtubeStart").value = "";
+    document.getElementById("youtubeEnd").value = "";
+    updateYoutubeHint();
+  }
+
   // ==================== MAINTENANCE VIEW ====================
   function showMaintenanceView(message, schoolName, logoDataUri) {
     document.getElementById("loginView").classList.add("hidden");
@@ -1352,15 +1513,7 @@
     document.getElementById("appMain").classList.add("hidden");
     document.getElementById("maintenanceView").classList.remove("hidden");
 
-    if (schoolName) {
-      document.getElementById("maintSchoolName").textContent = schoolName;
-    }
-    if (logoDataUri) {
-      const mImg = document.getElementById("maintLogo");
-      mImg.src = logoDataUri;
-      mImg.classList.remove("hidden");
-      document.getElementById("maintLogoFallback").classList.add("hidden");
-    }
+    applySchoolBranding(schoolName, logoDataUri);
     if (message) {
       document.getElementById("maintMessage").textContent = message;
     }
@@ -1387,11 +1540,19 @@
       return;
     }
 
+    // 1. Tampilkan daftar guru instan dari localStorage jika sudah pernah berkunjung
+    const hasCache = hydrateFromLocalCache();
+
+    // 2. Cek apakah logo.png lokal tersedia; jika ada, tambahkan ?skipLogo=1 agar doGet jauh lebih cepat
+    const hasLocalLogo = await waitLocalLogoStatus(350);
+    const sep = apiUrl.includes("?") ? "&" : "?";
+    const initUrl = hasLocalLogo ? (apiUrl + sep + "skipLogo=1") : apiUrl;
+
+    // 3. Sinkronisasi latar belakang dengan server (cek Mode Maintenance + update daftar guru)
     try {
-      const res = await fetch(apiUrl);
+      const res = await fetch(initUrl);
       const data = await res.json();
 
-      // Jika sistem sedang dinonaktifkan dari Sheet Config
       if (data.status === "maintenance") {
         showMaintenanceView(data.message, data.schoolName, data.logoDataUri);
         return;
@@ -1401,31 +1562,19 @@
         document.getElementById("maintenanceView").classList.add("hidden");
         teacherList = Array.isArray(data.teachers) ? data.teachers : [];
 
-        if (data.schoolName) {
-          document.getElementById("loginSchoolName").textContent = data.schoolName;
-          document.getElementById("maintSchoolName").textContent = data.schoolName;
-          document.getElementById("hdrSekolah").textContent = "Generator Soal Digital — " + data.schoolName;
-        }
-        if (data.logoDataUri) {
-          const lImg = document.getElementById("loginLogo");
-          const tImg = document.getElementById("topbarLogo");
-          const mImg = document.getElementById("maintLogo");
-          lImg.src = data.logoDataUri;
-          lImg.classList.remove("hidden");
-          document.getElementById("loginLogoFallback").classList.add("hidden");
-          tImg.src = data.logoDataUri;
-          tImg.classList.remove("hidden");
-          mImg.src = data.logoDataUri;
-          mImg.classList.remove("hidden");
-          document.getElementById("maintLogoFallback").classList.add("hidden");
-        }
+        applySchoolBranding(data.schoolName, data.logoDataUri);
+        saveInitCache(data.schoolName, teacherList);
 
         statusEl.style.color = "";
         statusEl.textContent = teacherList.length > 0
           ? `${teacherList.length} guru terdaftar — ketik sebagian nama untuk cari cepat.`
           : "Belum ada data guru di tab Users_Guru Sheet Master.";
 
-        // Pulihkan sesi login hanya jika sistem berstatus AKTIF
+        const ddEl = document.getElementById("loginGuruList");
+        if (ddEl && !ddEl.classList.contains("hidden")) {
+          filterLoginGuru();
+        }
+
         let restored = false;
         try {
           const saved = sessionStorage.getItem(SESSION_KEY);
@@ -1443,8 +1592,10 @@
         throw new Error(data.message || "Gagal memuat data server.");
       }
     } catch (e) {
-      statusEl.textContent = "Gagal terhubung ke server: " + e.message;
-      statusEl.style.color = "#DC2626";
+      if (!hasCache) {
+        statusEl.textContent = "Gagal terhubung ke server: " + e.message;
+        statusEl.style.color = "#DC2626";
+      }
     }
   }
 
@@ -1579,7 +1730,7 @@
         email: res.user.email || "",
         pin: pin
       };
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser)); } catch (e) {}
       document.getElementById("loginPin").value = "";
       enterAppView();
     } catch (err) {
@@ -1609,12 +1760,13 @@
 
   function logout() {
     if (!confirm("Keluar dari sesi saat ini?")) return;
-    sessionStorage.removeItem(SESSION_KEY);
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
     currentUser = null;
     currentDraft = null;
     currentWarnings = [];
     uploadedAttachments = [];
     renderFileList();
+    clearYoutubeInputs();
     document.getElementById("emailGuru").value = "";
     document.getElementById("appTopbar").classList.add("hidden");
     document.getElementById("appMain").classList.add("hidden");
@@ -1622,29 +1774,91 @@
     goToStep(1);
   }
 
-  // ==================== FILE UPLOAD & SUMMARY ====================
+  // ==================== FILE UPLOAD + KOMPRESI FOTO OTOMATIS ====================
   document.getElementById("fileInput").addEventListener("change", async (e) => {
     const files = Array.from(e.target.files || []);
     const maxTotalBytes = 12 * 1024 * 1024;
     let currentBytes = uploadedAttachments.reduce((acc, f) => acc + (f.size || 0), 0);
 
     for (const file of files) {
-      if (currentBytes + file.size > maxTotalBytes) {
+      const processed = await prepareAttachment(file);
+      if (currentBytes + processed.size > maxTotalBytes) {
         showDialog("Ukuran File Melebihi Batas", `File "${file.name}" dilewati karena total ukuran melebihi 12 MB.`, "⚠️");
         continue;
       }
-      const base64 = await readFileAsBase64(file);
-      uploadedAttachments.push({
-        fileName: file.name,
-        mimeType: file.type || "application/pdf",
-        size: file.size,
-        base64: base64
-      });
-      currentBytes += file.size;
+      uploadedAttachments.push(processed);
+      currentBytes += processed.size;
     }
     e.target.value = "";
     renderFileList();
   });
+
+  async function prepareAttachment(file) {
+    if (file.type && /^image\/(jpeg|png|webp)$/i.test(file.type) && file.size > 450 * 1024) {
+      try {
+        const compressed = await compressImageFile(file, 1600, 0.82);
+        if (compressed && compressed.size < file.size) {
+          return compressed;
+        }
+      } catch (err) {}
+    }
+    const base64 = await readFileAsBase64(file);
+    return {
+      fileName: file.name,
+      mimeType: file.type || "application/pdf",
+      size: file.size,
+      base64: base64
+    };
+  }
+
+  function compressImageFile(file, maxEdge, quality) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxEdge || h > maxEdge) {
+            if (w >= h) {
+              h = Math.round((h * maxEdge) / w);
+              w = maxEdge;
+            } else {
+              w = Math.round((w * maxEdge) / h);
+              h = maxEdge;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          URL.revokeObjectURL(url);
+          const idx = dataUrl.indexOf(",");
+          const b64 = idx !== -1 ? dataUrl.substring(idx + 1) : dataUrl;
+          const approxBytes = Math.round((b64.length * 3) / 4);
+          resolve({
+            fileName: file.name,
+            mimeType: "image/jpeg",
+            size: approxBytes,
+            base64: b64
+          });
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          reject(e);
+        }
+      };
+      img.onerror = (err) => {
+        URL.revokeObjectURL(url);
+        reject(err);
+      };
+      img.src = url;
+    });
+  }
 
   function readFileAsBase64(file) {
     return new Promise((resolve, reject) => {
@@ -1722,10 +1936,31 @@
     const emailGuru = document.getElementById("emailGuru").value.trim();
     const mapel = document.getElementById("mapel").value.trim();
     const materiTeks = document.getElementById("materiTeks").value.trim();
+    const youtubeUrl = document.getElementById("youtubeUrl").value.trim();
+    const youtubeStart = document.getElementById("youtubeStart").value.trim();
+    const youtubeEnd = document.getElementById("youtubeEnd").value.trim();
 
     if (!mapel) return showDialog("Data Belum Lengkap", "Mata Pelajaran wajib diisi.", "⚠️");
-    if (!materiTeks && uploadedAttachments.length === 0) {
-      return showDialog("Materi Kosong", "Isi teks materi/TP atau upload minimal 1 file PDF/gambar materi.", "⚠️");
+    if (!materiTeks && uploadedAttachments.length === 0 && !youtubeUrl) {
+      return showDialog("Materi Kosong", "Isi teks materi/TP, upload minimal 1 file PDF/gambar, atau tempel Link YouTube.", "⚠️");
+    }
+
+    // Validasi Link YouTube & segmen waktu jika diisi
+    if (youtubeUrl) {
+      if (!extractYoutubeIdClient(youtubeUrl)) {
+        return showDialog("Link YouTube Tidak Valid", "Pastikan link yang ditempel adalah link video YouTube yang valid ([youtube.com/watch?v=](https://youtube.com/watch?v=)... atau youtu.be/...).", "⚠️");
+      }
+      const stSec = parseTimeToSecondsClient(youtubeStart);
+      const enSec = parseTimeToSecondsClient(youtubeEnd);
+      if (stSec === -1) {
+        return showDialog("Format Menit Mulai Salah", "Gunakan format MM:SS pada kolom Mulai Menit (contoh: 01:30).", "⚠️");
+      }
+      if (enSec === -1) {
+        return showDialog("Format Menit Selesai Salah", "Gunakan format MM:SS pada kolom Selesai Menit (contoh: 12:00).", "⚠️");
+      }
+      if (stSec !== null && enSec !== null && enSec <= stSec) {
+        return showDialog("Rentang Video Salah", "Waktu Selesai Menit harus lebih besar dari Mulai Menit.", "⚠️");
+      }
     }
 
     const m = parseInt(document.getElementById("persenMudah").value || 0, 10);
@@ -1762,6 +1997,7 @@
         materiInti: document.getElementById("materiInti").value.trim()
       },
       materiTeks: materiTeks,
+      youtube: youtubeUrl ? { url: youtubeUrl, startTime: youtubeStart, endTime: youtubeEnd } : null,
       attachments: uploadedAttachments.map(a => ({
         fileName: a.fileName,
         mimeType: a.mimeType,
@@ -1781,7 +2017,12 @@
       gformSettings: collectGFormSettings()
     };
 
-    showLoading("Menyusun Soal & Kisi-Kisi...", "Gemini AI sedang membaca materi dan menyusun butir soal anti-monoton (biasanya 15–45 detik).");
+    showLoading(
+      "Menyusun Soal & Kisi-Kisi...",
+      youtubeUrl
+        ? "Gemini AI sedang memproses video YouTube & materi acuan untuk menyusun butir soal (biasanya 25–60 detik)."
+        : "Gemini AI sedang membaca materi dan menyusun butir soal anti-monoton (biasanya 15–45 detik)."
+    );
 
     try {
       const res = await postToGas(payload);
@@ -2121,7 +2362,6 @@
       return showDialog("Soal Kosong", "Tidak ada soal untuk diekspor.", "⚠️");
     }
 
-    // Validasi ringan agar tidak ada opsi/baris/kolom atau kunci kosong sebelum diekspor
     for (const s of currentDraft.soal) {
       if (!String(s.pertanyaan || "").trim()) {
         return showDialog("Pertanyaan Kosong", `Rumusan pertanyaan pada Soal No. ${s.no} masih kosong.`, "⚠️");
@@ -2242,6 +2482,7 @@
     currentWarnings = [];
     uploadedAttachments = [];
     renderFileList();
+    clearYoutubeInputs();
     goToStep(1);
   }
 
